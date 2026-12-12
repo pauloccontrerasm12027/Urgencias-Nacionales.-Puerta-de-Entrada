@@ -1,1 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analizador Diario de Censos Clínicos — Urgencias Nacionales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .dropzone-card {
+      transition: all 0.18s ease;
+    }
+    .dropzone-card.drag-over {
+      border-color: #0284c7 !important;
+      background-color: #f0f9ff !important;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(2, 132, 199, 0.12);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
+  <!-- TOP DARK HEADER -->
+  <header class="bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+            Analizador Diario de Censos Clínicos — Urgencias Nacionales
+          </h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">
+          4 Cuadros Independientes: Urgencias y Hospitalización (Infecciones/Cardíaca y Quirúrgicos)
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#064e3b]/60 text-[#34d399] border border-[#059669]/50">
+          <span class="w-2 h-2 rounded-full bg-[#10b981] animate-pulse"></span>
+          100% Local · Cero Exposición
+        </span>
+
+        <button onclick="openCieModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1d4ed8] hover:bg-[#1e40af] text-white transition shadow-sm cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Cargar Maestro CIE-10
+        </button>
+
+        <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#059669] hover:bg-[#047857] text-white transition shadow-sm cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Exportar Excel (4 Hojas)
+        </button>
+
+        <button onclick="loadDemoData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer" title="Cargar datos simulados para probar el sistema">
+          Cargar Demo
+        </button>
+
+        <button onclick="clearAllData()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#1e293b] hover:bg-rose-950/70 text-slate-200 hover:text-rose-200 border border-slate-700 transition cursor-pointer">
+          Limpiar Todo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+    <!-- RULES & KPI SUMMARY BAR -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col xl:flex-row xl:items-stretch justify-between gap-4">
+
+        <!-- Left: Active Rules -->
+        <div class="flex-1 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider uppercase bg-[#ecfdf5] text-[#047857] border border-[#a7f3d0]">
+              REGLAS ACTIVAS
+            </span>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 font-medium cursor-pointer select-none">
+              <input type="checkbox" id="excludePlanToggle" checked onchange="reprocessAll()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+              <span>Solo PBS / Régimen General <span class="text-slate-400 font-normal">(Excluye Medicina Prepagada y Planes Complementarios)</span></span>
+            </label>
+            <button onclick="openCieModal()" id="cieCatalogBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[#eff6ff] hover:bg-[#dbeafe] text-[#1d4ed8] border border-[#bfdbfe] transition cursor-pointer">
+              Catálogo CIE-10: <span id="cieCountLabel">68</span> códigos cargados
+            </button>
+          </div>
+
+          <!-- Group 1 Box -->
+          <div class="bg-[#fffbeb] border border-[#fde68a] rounded-xl px-3.5 py-2 text-xs text-[#92400e] leading-relaxed">
+            <span class="font-bold text-[#78350f]">Grupo 1 (Infecciones / Falla Cardíaca):</span>
+            <span id="g1RulesPreview">Neumonía J189 · IVU N390 · Bronquitis J218 · Pielonefritis N11x/N111 · EPOC/Exacerbación J456/J44x · Insuf. Cardíaca I500 · Celulitis L03 · Bronquiolitis J219</span>
+          </div>
+
+          <!-- Group 2 Box -->
+          <div class="bg-[#eff6ff] border border-[#bfdbfe] rounded-xl px-3.5 py-2 text-xs text-[#1e40af] leading-relaxed">
+            <span class="font-bold text-[#1e3a8a]">Grupo 2 (Quirúrgicos):</span>
+            <span id="g2RulesPreview">K800–K808 · K810–K819 (Colelitiasis/Colecistitis) · N200–N209 (Litiasis Urinaria) · S821–S824 · S840 · S720–S729 (Fracturas/Trauma Tibia-Peroné-Fémur)</span>
+          </div>
+        </div>
+
+        <!-- Right: 5 KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 xl:w-[520px] shrink-0 gap-2.5">
+          <!-- IPS Cargadas -->
+          <div class="bg-[#f8fafc] border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center text-center">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">IPS CARGADAS</span>
+            <div class="mt-1.5 text-2xl font-extrabold text-slate-900">
+              <span id="kpiIpsLoaded">0</span><span class="text-sm font-semibold text-slate-400">/<span id="kpiIpsTotal">20</span></span>
+            </div>
+          </div>
+
+          <!-- 1A URG. INF -->
+          <button onclick="switchTab('1A')" class="bg-[#fefce8] hover:bg-[#fef9c3] border border-[#fde047]/80 rounded-xl p-3 flex flex-col items-center justify-center text-center transition cursor-pointer">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#a16207]">1A URG. INF</span>
+            <div id="kpi1A" class="mt-1.5 text-2xl font-extrabold text-[#b45309]">0</div>
+          </button>
+
+          <!-- 1B HOSP. INF -->
+          <button onclick="switchTab('1B')" class="bg-[#ecfdf5] hover:bg-[#d1fae5] border border-[#6ee7b7]/80 rounded-xl p-3 flex flex-col items-center justify-center text-center transition cursor-pointer">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">1B HOSP. INF</span>
+            <div id="kpi1B" class="mt-1.5 text-2xl font-extrabold text-[#059669]">0</div>
+          </button>
+
+          <!-- 2A URG. QCA -->
+          <button onclick="switchTab('2A')" class="bg-[#fff7ed] hover:bg-[#ffedd5] border border-[#fdba74]/80 rounded-xl p-3 flex flex-col items-center justify-center text-center transition cursor-pointer">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#c2410c]">2A URG. QCA</span>
+            <div id="kpi2A" class="mt-1.5 text-2xl font-extrabold text-[#ea580c]">0</div>
+          </button>
+
+          <!-- 2B HOSP. QCA -->
+          <button onclick="switchTab('2B')" class="bg-[#eff6ff] hover:bg-[#dbeafe] border border-[#93c5fd]/80 rounded-xl p-3 flex flex-col items-center justify-center text-center transition cursor-pointer col-span-2 sm:col-span-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8]">2B HOSP. QCA</span>
+            <div id="kpi2B" class="mt-1.5 text-2xl font-extrabold text-[#2563eb]">0</div>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- DAILY UPLOAD BY INSTITUTION SECTION -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">
+            Carga Diaria por Institución (1, 2 o más archivos Excel, CSV o PDF por clínica)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Selecciona o arrastra uno o varios archivos en cada clínica (ej. Contributivo + Subsidiado, o Urgencias + Hospitalización).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <input
+              type="text"
+              id="clinicSearchInput"
+              oninput="renderClinicsGrid()"
+              placeholder="Filtrar clínica o ciudad..."
+              class="w-56 sm:w-64 pl-3 pr-8 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+          </div>
+
+          <button onclick="openAddClinicModal()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer">
+            + Agregar IPS
+          </button>
+
+          <button id="toggleGridBtn" onclick="toggleClinicsGrid()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer">
+            Contraer
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Column Clinics Grid -->
+      <div id="clinicsGridWrapper">
+        <div id="clinicsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSOLIDATED RESULTS & 4 INDEPENDENT TABLES -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Tabs Header -->
+      <div class="border-b border-slate-200 bg-slate-50/70 px-4 sm:px-5 pt-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="switchTab('1A')" id="tab-1A" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs font-bold border-b-2 transition cursor-pointer">
+            1A · Urgencias Infecciones/Cardíaca (<span id="tabCount-1A">0</span>)
+          </button>
+          <button onclick="switchTab('1B')" id="tab-1B" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs font-bold border-b-2 transition cursor-pointer">
+            1B · Hospitalización Infecciones/Cardíaca (<span id="tabCount-1B">0</span>)
+          </button>
+          <button onclick="switchTab('2A')" id="tab-2A" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs font-bold border-b-2 transition cursor-pointer">
+            2A · Urgencias Quirúrgicos (<span id="tabCount-2A">0</span>)
+          </button>
+          <button onclick="switchTab('2B')" id="tab-2B" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs font-bold border-b-2 transition cursor-pointer">
+            2B · Hospitalización Quirúrgicos (<span id="tabCount-2B">0</span>)
+          </button>
+          <button onclick="switchTab('ALL')" id="tab-ALL" class="tab-btn px-3.5 py-2 rounded-t-lg text-xs font-bold border-b-2 transition cursor-pointer">
+            Consolidado General (<span id="tabCount-ALL">0</span>)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pb-2.5 lg:pb-1.5">
+          <select id="filterCitySelect" onchange="renderRecordsTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todas las ciudades</option>
+          </select>
+          <select id="filterClinicSelect" onchange="renderRecordsTable()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 max-w-[200px] focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">Todas las IPS</option>
+          </select>
+          <input
+            type="text"
+            id="patientSearchInput"
+            oninput="renderRecordsTable()"
+            placeholder="Buscar documento, paciente o CIE-10..."
+            class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 w-56 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+          />
+        </div>
+      </div>
+
+      <!-- Table Body -->
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3 px-3.5">Cuadro</th>
+              <th class="py-3 px-3.5">Ciudad / IPS</th>
+              <th class="py-3 px-3.5">Identificación</th>
+              <th class="py-3 px-3.5">Paciente</th>
+              <th class="py-3 px-3.5">Edad</th>
+              <th class="py-3 px-3.5">Servicio / Ubicación</th>
+              <th class="py-3 px-3.5">CIE-10</th>
+              <th class="py-3 px-3.5">Diagnóstico / Patología</th>
+              <th class="py-3 px-3.5">Estancia / Ingreso</th>
+              <th class="py-3 px-3.5">Archivo Origen</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-xs text-slate-700">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyTableState" class="py-12 px-4 text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <h3 class="text-sm font-semibold text-slate-800">Aún no hay pacientes clasificados en este cuadro</h3>
+        <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+          Sube los archivos Excel, CSV o PDF en las tarjetas de cada institución arriba, o haz clic en <strong class="text-slate-700">Cargar Demo</strong> en la barra superior para visualizar un ejemplo completo.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: MAESTRO CIE-10 -->
+  <div id="cieModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full overflow-hidden">
+      <div class="px-5 py-4 bg-[#0f172a] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">Maestro de Códigos CIE-10 Activos</h3>
+          <p class="text-[11px] text-slate-400">Puedes editar los prefijos/códigos separados por coma o importar un Excel/CSV maestro.</p>
+        </div>
+        <button onclick="closeCieModal()" class="text-slate-400 hover:text-white text-lg font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-amber-900 mb-1">
+            Grupo 1 — Infecciones y Falla Cardíaca (Cuadros 1A Urgencias / 1B Hospitalización)
+          </label>
+          <textarea id="g1CodesInput" rows="3" class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Soporta prefijos (ej. <code>N11</code> captura N110–N119; <code>J44</code> captura J440–J449) y códigos exactos.</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-blue-900 mb-1">
+            Grupo 2 — Patologías Quirúrgicas y Trauma (Cuadros 2A Urgencias / 2B Hospitalización)
+          </label>
+          <textarea id="g2CodesInput" rows="3" class="w-full border border-slate-300 rounded-xl p-2.5 font-mono text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Ejemplo: <code>K800, K801, K802, K803, K804, K805, K808, K810, K811, K818, K819, N200, N201, N202, N209, S821, S822, S823, S824, S840, S720, S721, S722, S723, S724, S727, S728, S729</code></p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="font-semibold text-slate-800">Importar desde archivo Excel/CSV:</span>
+            <p class="text-[11px] text-slate-500">Debe contener columna <code>CIE10</code> y columna <code>GRUPO</code> (1 o 2).</p>
+          </div>
+          <label class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer text-center">
+            Seleccionar Archivo
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="importCieMasterFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button onclick="resetDefaultCie()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+          Restaurar 68 códigos base
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeCieModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer">
+            Cancelar
+          </button>
+          <button onclick="saveCieRules()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+            Guardar y Reprocesar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR NUEVA IPS -->
+  <div id="addClinicModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#0f172a] text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Agregar Nueva Institución (IPS)</h3>
+        <button onclick="closeAddClinicModal()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ciudad / Municipio</label>
+          <input type="text" id="newClinicCity" placeholder="Ej. BOGOTÁ D.C." class="w-full border border-slate-300 rounded-lg px-3 py-2 uppercase focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nombre de la Clínica u Hospital</label>
+          <input type="text" id="newClinicName" placeholder="Ej. Clínica Reina Sofía" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeAddClinicModal()" class="px-3.5 py-1.5 rounded-lg text-xs border border-slate-300 bg-white cursor-pointer">Cancelar</button>
+        <button onclick="addNewClinic()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white cursor-pointer">Agregar IPS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Listo</span>
+  </div>
+
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // 20 Default National Clinics
+    const DEFAULT_CLINICS = [
+      { id: 'fcv', city: 'FLORIDABLANCA', name: 'Fundación Cardiovascular de Colombia' },
+      { id: 'hic', city: 'PIEDECUESTA', name: 'Hospital Internacional' },
+      { id: 'sanluis', city: 'BUCARAMANGA', name: 'Clínica San Luis' },
+      { id: 'sanvicente', city: 'ARAUCA', name: 'Hospital San Vicente' },
+      { id: 'santaana', city: 'CÚCUTA', name: 'Clínica Santa Ana' },
+      { id: 'emiro', city: 'OCAÑA', name: 'Hospital Emiro Cañizares' },
+      { id: 'sarare', city: 'ARAUCA', name: 'Hospital del Sarare' },
+      { id: 'medquir', city: 'CÚCUTA', name: 'Clínica Médico Quirúrgica' },
+      { id: 'urgbuc', city: 'BUCARAMANGA', name: 'Clínica Urgencias Bucaramanga' },
+      { id: 'magdalena', city: 'BARRANCABERMEJA', name: 'Clínica La Magdalena' },
+      { id: 'torcoroma', city: 'OCAÑA', name: 'Clínica Nuestra Señora de Torcoroma' },
+      { id: 'mariaaux', city: 'AGUACHICA', name: 'Clínica de Especialistas María Auxiliadora' },
+      { id: 'foscal', city: 'FLORIDABLANCA', name: 'Clínica FOSCAL' },
+      { id: 'chicamocha', city: 'BUCARAMANGA', name: 'Clínica Chicamocha' },
+      { id: 'sanjose', city: 'CÚCUTA', name: 'Clínica San José de Cúcuta' },
+      { id: 'duarte', city: 'CÚCUTA', name: 'Hospital Universitario Erasmo Meoz' },
+      { id: 'valledupar', city: 'VALLEDUPAR', name: 'Clínica Alta Complejidad del Caribe' },
+      { id: 'santamarta', city: 'SANTA MARTA', name: 'Clínica Mar Caribe' },
+      { id: 'bogota1', city: 'BOGOTÁ D.C.', name: 'Clínica Universitaria Colombia' },
+      { id: 'medellin1', city: 'MEDELLÍN', name: 'Clínica Las Vegas' }
+    ];
+
+    // Default 68 CIE-10 codes split into Group 1 & Group 2
+    const DEFAULT_G1_CODES = [
+      'J189', 'J180', 'J181', 'J188', 'J159', 'J13', 'J14',
+      'N390',
+      'J218', 'J210', 'J219', 'J209',
+      'N11', 'N110', 'N111', 'N118', 'N119', 'N10', 'N12',
+      'J456', 'J459', 'J44', 'J440', 'J441', 'J448', 'J449',
+      'I500', 'I501', 'I509',
+      'L03', 'L030', 'L031', 'L032', 'L033', 'L038', 'L039'
+    ];
+
+    const DEFAULT_G2_CODES = [
+      'K800', 'K801', 'K802', 'K803', 'K804', 'K805', 'K808',
+      'K810', 'K811', 'K818', 'K819',
+      'N200', 'N201', 'N202', 'N209',
+      'S821', 'S822', 'S823', 'S824', 'S825', 'S826', 'S828', 'S829',
+      'S840',
+      'S720', 'S721', 'S722', 'S723', 'S724', 'S727', 'S728', 'S729'
+    ];
+
+    // App State
+    let clinics = JSON.parse(localStorage.getItem('censos_clinics_v1')) || [...DEFAULT_CLINICS];
+    let g1Codes = JSON.parse(localStorage.getItem('censos_g1_v1')) || [...DEFAULT_G1_CODES];
+    let g2Codes = JSON.parse(localStorage.getItem('censos_g2_v1')) || [...DEFAULT_G2_CODES];
+
+    // clinicUploads: { [clinicId]: { files: [ { name, rows: [...] } ] } }
+    let clinicUploads = {};
+    let classifiedRecords = [];
+    let currentTab = '1A';
+    let gridCollapsed = false;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCieBadge();
+      renderClinicsGrid();
+      populateFilterDropdowns();
+      updateDashboard();
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    function updateCieBadge() {
+      const total = g1Codes.length + g2Codes.length;
+      document.getElementById('cieCountLabel').textContent = total;
+      document.getElementById('kpiIpsTotal').textContent = clinics.length;
+    }
+
+    // Render Clinics 4-column Grid
+    function renderClinicsGrid() {
+      const grid = document.getElementById('clinicsGrid');
+      const query = (document.getElementById('clinicSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = clinics.filter(c =>
+        c.name.toLowerCase().includes(query) || c.city.toLowerCase().includes(query)
+      );
+
+      grid.innerHTML = filtered.map(clinic => {
+        const uploadData = clinicUploads[clinic.id];
+        const hasFiles = uploadData && uploadData.files && uploadData.files.length > 0;
+        const fileCount = hasFiles ? uploadData.files.length : 0;
+        const matchedCount = classifiedRecords.filter(r => r.clinicId === clinic.id).length;
+
+        const fileBadges = hasFiles
+          ? uploadData.files.map((f, idx) => `
+              <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md px-2 py-1 text-[11px] mt-1.5">
+                <span class="truncate max-w-[180px] font-medium" title="${f.name}">${f.name}</span>
+                <button onclick="removeClinicFile('${clinic.id}', ${idx})" class="text-emerald-600 hover:text-rose-600 font-bold ml-1.5 cursor-pointer" title="Quitar archivo">&times;</button>
+              </div>
+            `).join('')
+          : '';
+
+        return `
+          <div
+            class="dropzone-card rounded-xl border ${hasFiles ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200/90 bg-white'} p-3.5 flex flex-col justify-between shadow-2xs"
+            ondragover="handleDragOver(event, this)"
+            ondragleave="handleDragLeave(event, this)"
+            ondrop="handleDrop(event, '${clinic.id}', this)"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">
+                  ${clinic.city}
+                </span>
+                ${hasFiles ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">${matchedCount} casos</span>` : ''}
+              </div>
+              <h3 class="text-[13px] font-bold text-slate-900 mt-1.5 leading-snug line-clamp-2" title="${clinic.name}">
+                ${clinic.name}
+              </h3>
+            </div>
+
+            <div class="mt-3">
+              <label class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-dashed ${hasFiles ? 'border-emerald-400 bg-white text-emerald-700 hover:bg-emerald-50' : 'border-slate-300 bg-slate-50/80 text-slate-600 hover:bg-slate-100 hover:border-slate-400'} text-xs font-medium cursor-pointer transition">
+                <span>${hasFiles ? `+ Agregar más (${fileCount} cargado${fileCount > 1 ? 's' : ''})` : 'Subir 1 o 2 archivos (Excel, CSV, PDF)'}</span>
+                <input
+                  type="file"
+                  multiple
+                  accept=".xlsx,.xls,.csv,.pdf"
+                  onchange="handleFileInput(event, '${clinic.id}')"
+                  class="hidden"
+                />
+              </label>
+              ${fileBadges}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleClinicsGrid() {
+      const wrapper = document.getElementById('clinicsGridWrapper');
+      const btn = document.getElementById('toggleGridBtn');
+      gridCollapsed = !gridCollapsed;
+      wrapper.style.display = gridCollapsed ? 'none' : 'block';
+      btn.textContent = gridCollapsed ? 'Expandir' : 'Contraer';
+    }
+
+    // Drag & Drop handlers
+    function handleDragOver(e, el) {
+      e.preventDefault();
+      el.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e, el) {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, clinicId, el) {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+        processFilesForClinic(clinicId, Array.from(e.dataTransfer.files));
+      }
+    }
+
+    function handleFileInput(e, clinicId) {
+      if (e.target.files && e.target.files.length > 0) {
+        processFilesForClinic(clinicId, Array.from(e.target.files));
+        e.target.value = '';
+      }
+    }
+
+    function removeClinicFile(clinicId, fileIndex) {
+      if (!clinicUploads[clinicId]) return;
+      clinicUploads[clinicId].files.splice(fileIndex, 1);
+      if (clinicUploads[clinicId].files.length === 0) {
+        delete clinicUploads[clinicId];
+      }
+      reprocessAll();
+      showToast('Archivo eliminado y totales recalculados');
+    }
+
+    // File Parsing (Excel, CSV, PDF)
+    async function processFilesForClinic(clinicId, files) {
+      if (!clinicUploads[clinicId]) {
+        clinicUploads[clinicId] = { files: [] };
+      }
+
+      for (const file of files) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        try {
+          let extractedRows = [];
+          if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+            extractedRows = await parseSpreadsheetFile(file);
+          } else if (ext === 'pdf') {
+            extractedRows = await parsePdfFile(file);
+          } else {
+            showToast(`Formato no soportado: ${file.name}`);
+            continue;
+          }
+
+          clinicUploads[clinicId].files.push({
+            name: file.name,
+            rows: extractedRows
+          });
+        } catch (err) {
+          console.error('Error procesando archivo:', err);
+          showToast(`Error leyendo ${file.name}`);
+        }
+      }
+
+      reprocessAll();
+      const clinic = clinics.find(c => c.id === clinicId);
+      showToast(`Procesado: ${clinic ? clinic.name : clinicId}`);
+    }
+
+    function parseSpreadsheetFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            let allRows = [];
+
+            workbook.SheetNames.forEach(sheetName => {
+              const sheet = workbook.Sheets[sheetName];
+              const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+              jsonRows.forEach(row => {
+                allRows.push({ ...row, __sheetName: sheetName });
+              });
+            });
+            resolve(allRows);
+          } catch (error) {
+            reject(error);
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    async function parsePdfFile(file) {
+      if (!window.pdfjsLib) return [];
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let lines = [];
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map(item => item.str).join(' ');
+        // Split potential patient blocks or lines
+        const chunks = pageText.split(/\s{3,}|\n/);
+        chunks.forEach(chunk => {
+          if (chunk.trim().length > 8) {
+            lines.push({
+              RAW_TEXT: chunk.trim(),
+              __sheetName: `PDF Pág ${pageNum}`
+            });
+          }
+        });
+      }
+      return lines;
+    }
+
+    // Intelligent Normalization & Classification Engine
+    function normalizeKey(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .trim();
+    }
+
+    function findField(row, candidates) {
+      const keys = Object.keys(row);
+      for (const candidate of candidates) {
+        const exact = keys.find(k => normalizeKey(k) === candidate);
+        if (exact && row[exact] !== '') return String(row[exact]).trim();
+      }
+      for (const candidate of candidates) {
+        const partial = keys.find(k => normalizeKey(k).includes(candidate));
+        if (partial && row[partial] !== '') return String(row[partial]).trim();
+      }
+      return '';
+    }
+
+    function extractCie10FromRow(row) {
+      // 1. Check explicit diagnosis code columns
+      let rawCode = findField(row, [
+        'CIE10', 'CIE_10', 'CIE-10', 'COD_DIAG', 'CODIGO_DIAGNOSTICO',
+        'DIAGNOSTICO_PRINCIPAL', 'DX_PRINCIPAL', 'COD_DX', 'DX', 'DIAGNOSTICO', 'CIE'
+      ]);
+
+      // 2. Fallback: scan entire row text for CIE-10 pattern (Letter + 2-3 digits)
+      const fullText = rawCode || Object.values(row).join(' ');
+      const matches = fullText.toUpperCase().match(/\b([A-Z]\d{2,3}[A-Z0-9]?)\b/g);
+      if (!matches) return [];
+      return [...new Set(matches)];
+    }
+
+    function matchCieGroup(codes) {
+      const cleanG1 = g1Codes.map(c => c.toUpperCase().trim()).filter(Boolean);
+      const cleanG2 = g2Codes.map(c => c.toUpperCase().trim()).filter(Boolean);
+
+      for (const code of codes) {
+        for (const rule of cleanG1) {
+          if (code === rule || code.startsWith(rule)) {
+            return { group: 1, matchedCode: code };
+          }
+        }
+      }
+      for (const code of codes) {
+        for (const rule of cleanG2) {
+          if (code === rule || code.startsWith(rule)) {
+            return { group: 2, matchedCode: code };
+          }
+        }
+      }
+      return null;
+    }
+
+    function detectServiceType(row, fileName, sheetName) {
+      const serviceRaw = normalizeKey(
+        findField(row, ['SERVICIO', 'UNIDAD', 'UBICACION', 'AMBITO', 'PABELLON', 'CAMA', 'AREA', 'TIPO_ATENCION']) +
+        ' ' + (sheetName || '') + ' ' + (fileName || '')
+      );
+
+      if (
+        serviceRaw.includes('HOSP') ||
+        serviceRaw.includes('PISO') ||
+        serviceRaw.includes('HABITACION') ||
+        serviceRaw.includes('UCI') ||
+        serviceRaw.includes('INTERNACION') ||
+        serviceRaw.includes('CIRUGIA') ||
+        serviceRaw.includes('QUIRURG')
+      ) {
+        // Check if explicitly mentions Urgencias first
+        if (serviceRaw.includes('URG') && !serviceRaw.includes('HOSP')) {
+          return 'URG';
+        }
+        return 'HOSP';
+      }
+      return 'URG';
+    }
+
+    function isExcludedPlan(row) {
+      const excludeEnabled = document.getElementById('excludePlanToggle').checked;
+      if (!excludeEnabled) return false;
+
+      const planText = normalizeKey(
+        findField(row, ['PLAN', 'REGIMEN', 'CONTRATO', 'ENTIDAD', 'ASEGURADORA', 'PRODUCTO', 'TIPO_PLAN']) +
+        ' ' + (row.RAW_TEXT || '')
+      );
+
+      const excludedKeywords = ['PREPAGADA', 'COLSANITAS', 'MEDISANITAS', 'COMPLEMENTARIO', 'PAC', 'POLIZA', 'PARTICULAR'];
+      return excludedKeywords.some(kw => planText.includes(kw));
+    }
+
+    function reprocessAll() {
+      const results = [];
+
+      Object.entries(clinicUploads).forEach(([clinicId, data]) => {
+        const clinic = clinics.find(c => c.id === clinicId) || { id: clinicId, city: 'NACIONAL', name: clinicId };
+
+        (data.files || []).forEach(fileObj => {
+          (fileObj.rows || []).forEach(row => {
+            if (isExcludedPlan(row)) return;
+
+            const codes = extractCie10FromRow(row);
+            const match = matchCieGroup(codes);
+            if (!match) return;
+
+            const service = detectServiceType(row, fileObj.name, row.__sheetName);
+            const cuadro = `${match.group}${service === 'URG' ? 'A' : 'B'}`;
+
+            const doc = findField(row, ['DOCUMENTO', 'IDENTIFICACION', 'CEDULA', 'NUMERO_DOCUMENTO', 'ID', 'DOC', 'HISTORIA']) || 'S/D';
+            const patient = findField(row, ['PACIENTE', 'NOMBRE', 'NOMBRE_COMPLETO', 'USUARIO', 'AFILIADO']) || (row.RAW_TEXT ? row.RAW_TEXT.slice(0, 45) : 'Paciente registrado');
+            const age = findField(row, ['EDAD', 'ANOS']) || '-';
+            const location = findField(row, ['SERVICIO', 'UBICACION', 'CAMA', 'UNIDAD', 'PABELLON']) || (service === 'URG' ? 'Urgencias' : 'Hospitalización');
+            const diagDesc = findField(row, ['DESCRIPCION_DIAGNOSTICO', 'NOMBRE_DIAGNOSTICO', 'DIAGNOSTICO', 'DESCRIPCION', 'PATOLOGIA']) || match.matchedCode;
+            const stay = findField(row, ['ESTANCIA', 'DIAS', 'FECHA_INGRESO', 'INGRESO']) || '-';
+
+            results.push({
+              cuadro,
+              group: match.group,
+              service,
+              clinicId: clinic.id,
+              city: clinic.city,
+              clinicName: clinic.name,
+              doc,
+              patient,
+              age,
+              location,
+              cie10: match.matchedCode,
+              diagDesc,
+              stay,
+              sourceFile: fileObj.name
+            });
+          });
+        });
+      });
+
+      classifiedRecords = results;
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const loadedIpsCount = Object.keys(clinicUploads).length;
+      document.getElementById('kpiIpsLoaded').textContent = loadedIpsCount;
+
+      const count1A = classifiedRecords.filter(r => r.cuadro === '1A').length;
+      const count1B = classifiedRecords.filter(r => r.cuadro === '1B').length;
+      const count2A = classifiedRecords.filter(r => r.cuadro === '2A').length;
+      const count2B = classifiedRecords.filter(r => r.cuadro === '2B').length;
+      const countAll = classifiedRecords.length;
+
+      document.getElementById('kpi1A').textContent = count1A;
+      document.getElementById('kpi1B').textContent = count1B;
+      document.getElementById('kpi2A').textContent = count2A;
+      document.getElementById('kpi2B').textContent = count2B;
+
+      document.getElementById('tabCount-1A').textContent = count1A;
+      document.getElementById('tabCount-1B').textContent = count1B;
+      document.getElementById('tabCount-2A').textContent = count2A;
+      document.getElementById('tabCount-2B').textContent = count2B;
+      document.getElementById('tabCount-ALL').textContent = countAll;
+
+      renderClinicsGrid();
+      populateFilterDropdowns();
+      updateTabStyles();
+      renderRecordsTable();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      updateTabStyles();
+      renderRecordsTable();
+    }
+
+    function updateTabStyles() {
+      const tabs = ['1A', '1B', '2A', '2B', 'ALL'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (t === currentTab) {
+          el.className = 'tab-btn px-3.5 py-2 rounded-t-lg text-xs font-bold border-b-2 border-sky-600 bg-white text-sky-700 shadow-2xs transition cursor-pointer';
+        } else {
+          el.className = 'tab-btn px-3.5 py-2 rounded-t-lg text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition cursor-pointer';
+        }
+      });
+    }
+
+    function populateFilterDropdowns() {
+      const citySelect = document.getElementById('filterCitySelect');
+      const clinicSelect = document.getElementById('filterClinicSelect');
+      const prevCity = citySelect.value;
+      const prevClinic = clinicSelect.value;
+
+      const cities = [...new Set(clinics.map(c => c.city))].sort();
+      citySelect.innerHTML = '<option value="">Todas las ciudades</option>' +
+        cities.map(city => `<option value="${city}">${city}</option>`).join('');
+      citySelect.value = cities.includes(prevCity) ? prevCity : '';
+
+      clinicSelect.innerHTML = '<option value="">Todas las IPS</option>' +
+        clinics.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      clinicSelect.value = clinics.some(c => c.id === prevClinic) ? prevClinic : '';
+    }
+
+    function renderRecordsTable() {
+      const tbody = document.getElementById('recordsTableBody');
+      const emptyState = document.getElementById('emptyTableState');
+
+      const cityFilter = document.getElementById('filterCitySelect').value;
+      const clinicFilter = document.getElementById('filterClinicSelect').value;
+      const search = (document.getElementById('patientSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = classifiedRecords.filter(r => {
+        if (currentTab !== 'ALL' && r.cuadro !== currentTab) return false;
+        if (cityFilter && r.city !== cityFilter) return false;
+        if (clinicFilter && r.clinicId !== clinicFilter) return false;
+        if (search) {
+          const hay = `${r.doc} ${r.patient} ${r.cie10} ${r.diagDesc} ${r.clinicName} ${r.city}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      const badgeMap = {
+        '1A': 'bg-amber-100 text-amber-800 border-amber-300',
+        '1B': 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        '2A': 'bg-orange-100 text-orange-800 border-orange-300',
+        '2B': 'bg-blue-100 text-blue-800 border-blue-300'
+      };
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50/90 transition">
+          <td class="py-2.5 px-3.5 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeMap[r.cuadro] || 'bg-slate-100'}">
+              ${r.cuadro}
+            </span>
+          </td>
+          <td class="py-2.5 px-3.5">
+            <div class="text-[10px] font-bold uppercase text-slate-400">${r.city}</div>
+            <div class="font-semibold text-slate-800">${r.clinicName}</div>
+          </td>
+          <td class="py-2.5 px-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">${r.doc}</td>
+          <td class="py-2.5 px-3.5 font-medium text-slate-900">${r.patient}</td>
+          <td class="py-2.5 px-3.5 text-slate-600 whitespace-nowrap">${r.age}</td>
+          <td class="py-2.5 px-3.5 text-slate-700">${r.location}</td>
+          <td class="py-2.5 px-3.5 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono font-bold text-slate-800">
+              ${r.cie10}
+            </span>
+          </td>
+          <td class="py-2.5 px-3.5 text-slate-600 max-w-xs truncate" title="${r.diagDesc}">${r.diagDesc}</td>
+          <td class="py-2.5 px-3.5 text-slate-600 whitespace-nowrap">${r.stay}</td>
+          <td class="py-2.5 px-3.5 text-[11px] text-slate-400 max-w-[140px] truncate" title="${r.sourceFile}">${r.sourceFile}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Export 4-Sheet Excel Workbook
+    function exportToExcel() {
+      if (classifiedRecords.length === 0) {
+        showToast('No hay registros clasificados para exportar.');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const sheetsConfig = [
+        { code: '1A', name: '1A_URG_INF' },
+        { code: '1B', name: '1B_HOSP_INF' },
+        { code: '2A', name: '2A_URG_QCA' },
+        { code: '2B', name: '2B_HOSP_QCA' }
+      ];
+
+      sheetsConfig.forEach(s => {
+        const rows = classifiedRecords
+          .filter(r => r.cuadro === s.code)
+          .map(r => ({
+            CUADRO: r.cuadro,
+            CIUDAD: r.city,
+            IPS: r.clinicName,
+            IDENTIFICACION: r.doc,
+            PACIENTE: r.patient,
+            EDAD: r.age,
+            SERVICIO_UBICACION: r.location,
+            CIE10: r.cie10,
+            DIAGNOSTICO: r.diagDesc,
+            ESTANCIA_INGRESO: r.stay,
+            ARCHIVO_ORIGEN: r.sourceFile
+          }));
+
+        const ws = XLSX.utils.json_to_sheet(rows.length > 0 ? rows : [{ MENSAJE: 'Sin pacientes registrados en este cuadro' }]);
+        XLSX.utils.book_append_sheet(wb, ws, s.name);
+      });
+
+      // Summary sheet
+      const summaryRows = clinics.map(c => {
+        const recs = classifiedRecords.filter(r => r.clinicId === c.id);
+        return {
+          CIUDAD: c.city,
+          IPS: c.name,
+          ARCHIVOS_CARGADOS: clinicUploads[c.id] ? clinicUploads[c.id].files.length : 0,
+          '1A_URG_INF': recs.filter(r => r.cuadro === '1A').length,
+          '1B_HOSP_INF': recs.filter(r => r.cuadro === '1B').length,
+          '2A_URG_QCA': recs.filter(r => r.cuadro === '2A').length,
+          '2B_HOSP_QCA': recs.filter(r => r.cuadro === '2B').length,
+          TOTAL_IPS: recs.length
+        };
+      });
+      const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'RESUMEN_NACIONAL');
+
+      const today = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Censo_Clinico_Nacional_4Cuadros_${today}.xlsx`);
+      showToast('Excel descargado con 4 hojas + Resumen Nacional');
+    }
+
+    // CIE-10 Modal Controls
+    function openCieModal() {
+      document.getElementById('g1CodesInput').value = g1Codes.join(', ');
+      document.getElementById('g2CodesInput').value = g2Codes.join(', ');
+      document.getElementById('cieModal').classList.remove('hidden');
+      document.getElementById('cieModal').classList.add('flex');
+    }
+
+    function closeCieModal() {
+      document.getElementById('cieModal').classList.add('hidden');
+      document.getElementById('cieModal').classList.remove('flex');
+    }
+
+    function saveCieRules() {
+      const g1Raw = document.getElementById('g1CodesInput').value;
+      const g2Raw = document.getElementById('g2CodesInput').value;
+
+      g1Codes = g1Raw.split(/[\s,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+      g2Codes = g2Raw.split(/[\s,;]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+
+      localStorage.setItem('censos_g1_v1', JSON.stringify(g1Codes));
+      localStorage.setItem('censos_g2_v1', JSON.stringify(g2Codes));
+
+      updateCieBadge();
+      closeCieModal();
+      reprocessAll();
+      showToast('Catálogo CIE-10 actualizado');
+    }
+
+    function resetDefaultCie() {
+      g1Codes = [...DEFAULT_G1_CODES];
+      g2Codes = [...DEFAULT_G2_CODES];
+      document.getElementById('g1CodesInput').value = g1Codes.join(', ');
+      document.getElementById('g2CodesInput').value = g2Codes.join(', ');
+      showToast('Códigos base restaurados (haz clic en Guardar)');
+    }
+
+    async function importCieMasterFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const rows = await parseSpreadsheetFile(file);
+        const newG1 = [];
+        const newG2 = [];
+
+        rows.forEach(r => {
+          const code = findField(r, ['CIE10', 'CODIGO', 'CIE', 'COD']);
+          const grp = findField(r, ['GRUPO', 'CUADRO', 'TIPO']);
+          if (!code) return;
+          if (grp.includes('2') || normalizeKey(grp).includes('QUIR')) {
+            newG2.push(code.toUpperCase());
+          } else {
+            newG1.push(code.toUpperCase());
+          }
+        });
+
+        if (newG1.length || newG2.length) {
+          document.getElementById('g1CodesInput').value = [...new Set(newG1)].join(', ');
+          document.getElementById('g2CodesInput').value = [...new Set(newG2)].join(', ');
+          showToast(`Importados ${newG1.length + newG2.length} códigos del maestro`);
+        } else {
+          showToast('No se detectaron columnas CIE10 / GRUPO');
+        }
+      } catch (e) {
+        showToast('Error al leer archivo maestro');
+      }
+      event.target.value = '';
+    }
+
+    // Add Clinic Modal
+    function openAddClinicModal() {
+      document.getElementById('newClinicCity').value = '';
+      document.getElementById('newClinicName').value = '';
+      document.getElementById('addClinicModal').classList.remove('hidden');
+      document.getElementById('addClinicModal').classList.add('flex');
+    }
+
+    function closeAddClinicModal() {
+      document.getElementById('addClinicModal').classList.add('hidden');
+      document.getElementById('addClinicModal').classList.remove('flex');
+    }
+
+    function addNewClinic() {
+      const city = document.getElementById('newClinicCity').value.trim().toUpperCase();
+      const name = document.getElementById('newClinicName').value.trim();
+      if (!city || !name) {
+        showToast('Completa ciudad y nombre de la clínica');
+        return;
+      }
+      const id = 'ips_' + Date.now();
+      clinics.unshift({ id, city, name });
+      localStorage.setItem('censos_clinics_v1', JSON.stringify(clinics));
+      updateCieBadge();
+      renderClinicsGrid();
+      populateFilterDropdowns();
+      closeAddClinicModal();
+      showToast(`IPS agregada: ${name}`);
+    }
+
+    // Demo Data Generator
+    function loadDemoData() {
+      clinicUploads = {
+        fcv: {
+          files: [
+            {
+              name: 'Censo_Urgencias_FCV.xlsx',
+              rows: [
+                { DOCUMENTO: 'CC 1098745120', PACIENTE: 'CARLOS ANDRÉS MENDOZA RUIZ', EDAD: '68 años', SERVICIO: 'Urgencias Observación 2', CIE10: 'I500', DIAGNOSTICO: 'Insuficiencia cardíaca congestiva descompensada', ESTANCIA: '2 días', PLAN: 'PBS Contributivo' },
+                { DOCUMENTO: 'CC 63489210', PACIENTE: 'MARÍA ELENA GÓMEZ DE PINZÓN', EDAD: '74 años', SERVICIO: 'Urgencias Reanimación', CIE10: 'J189', DIAGNOSTICO: 'Neumonía bacteriana no especificada', ESTANCIA: '1 día', PLAN: 'PBS Subsidiado' },
+                { DOCUMENTO: 'CC 91245780', PACIENTE: 'JORGE ENRIQUE MANTILLA', EDAD: '52 años', SERVICIO: 'Urgencias Box 4', CIE10: 'K800', DIAGNOSTICO: 'Cálculo de la vesícula biliar con colecistitis aguda', ESTANCIA: '1 día', PLAN: 'PBS Contributivo' }
+              ]
+            },
+            {
+              name: 'Censo_Hospitalizacion_FCV.xlsx',
+              rows: [
+                { DOCUMENTO: 'CC 37890123', PACIENTE: 'LUZ MARINA VILLAMIZAR', EDAD: '61 años', SERVICIO: 'Hospitalización Piso 4 - Hab 408', CIE10: 'N390', DIAGNOSTICO: 'Infección de vías urinarias complicada', ESTANCIA: '4 días', PLAN: 'PBS Contributivo' },
+                { DOCUMENTO: 'CC 1095812340', PACIENTE: 'ANDRÉS FELIPE CASTELLANOS', EDAD: '34 años', SERVICIO: 'Hospitalización Ortopedia 302', CIE10: 'S822', DIAGNOSTICO: 'Fractura de la diáfisis de la tibia', ESTANCIA: '5 días', PLAN: 'PBS Contributivo' }
+              ]
+            }
+          ]
+        },
+        hic: {
+          files: [
+            {
+              name: 'Censo_Diario_HIC.csv',
+              rows: [
+                { DOCUMENTO: 'CC 28456789', PACIENTE: 'ANA CECILIA RODRÍGUEZ', EDAD: '79 años', SERVICIO: 'Hospitalización Medicina Interna', CIE10: 'J441', DIAGNOSTICO: 'EPOC con exacerbación aguda', ESTANCIA: '6 días', PLAN: 'PBS Subsidiado' },
+                { DOCUMENTO: 'CC 13845920', PACIENTE: 'PEDRO NEL QUINTERO', EDAD: '47 años', SERVICIO: 'Urgencias Adultos', CIE10: 'N200', DIAGNOSTICO: 'Cálculo del riñón - Litiasis urinaria', ESTANCIA: '1 día', PLAN: 'PBS Contributivo' }
+              ]
+            }
+          ]
+        },
+        santaana: {
+          files: [
+            {
+              name: 'Censo_Clinica_SantaAna.xlsx',
+              rows: [
+                { DOCUMENTO: 'CC 60345981', PACIENTE: 'ROSAURA PEÑARANDA CÁCERES', EDAD: '66 años', SERVICIO: 'Hospitalización Quirúrgica 204', CIE10: 'S720', DIAGNOSTICO: 'Fractura del cuello del fémur', ESTANCIA: '7 días', PLAN: 'PBS Contributivo' },
+                { DOCUMENTO: 'CC 88214569', PACIENTE: 'LUIS ALBERTO CONTRERAS', EDAD: '55 años', SERVICIO: 'Urgencias Sala B', CIE10: 'L031', DIAGNOSTICO: 'Celulitis de miembro inferior izquierdo', ESTANCIA: '2 días', PLAN: 'PBS Subsidiado' }
+              ]
+            }
+          ]
+        }
+      };
+
+      reprocessAll();
+      showToast('Datos de demostración cargados en 3 IPS');
+    }
+
+    function clearAllData() {
+      clinicUploads = {};
+      classifiedRecords = [];
+      document.getElementById('patientSearchInput').value = '';
+      document.getElementById('filterCitySelect').value = '';
+      document.getElementById('filterClinicSelect').value = '';
+      reprocessAll();
+      showToast('Todos los censos han sido limpiados');
+    }
+  </script>
+</body>
+</html>
