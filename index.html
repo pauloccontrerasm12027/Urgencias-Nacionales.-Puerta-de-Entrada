@@ -313,7 +313,7 @@
           <h2>Carga de Censos por Institución Prestadora (IPS)</h2>
           <p>Haz clic o <strong>arrastra y suelta</strong> archivos (Excel, CSV, PDF o Word) directamente sobre la tarjeta de cualquier clínica u hospital.</p>
           <div class="filtro-puerta-banner">
-            🔒 Filtro Activo de Puerta de Entrada: Solo extrae pacientes ubicados/clasificados en <strong>Urgencias</strong>, <strong>Observación</strong>, <strong>Transición</strong> o <strong>Pensionado</strong>.
+            🔒 Filtro Activo de Puerta de Entrada: Extrae pacientes desde Servicio, <strong>Estación</strong> o <strong>Cama</strong> marcados como <strong>Urgencias</strong>, <strong>Observación</strong>, <strong>Transición</strong> o <strong>Pensionado</strong>.
           </div>
         </div>
         <input type="text" id="buscarIpsInput" oninput="renderizarTarjetasIPS()" placeholder="Filtrar IPS por nombre o ciudad..." class="input-control" style="width:260px;" />
@@ -343,7 +343,7 @@
         </select>
 
         <select id="filtroServicioTabla" onchange="renderizarTabla()" class="input-control" style="min-width:170px;">
-          <option value="TODOS">Todos los Servicios</option>
+          <option value="TODOS">Todos los Servicios / Estaciones</option>
         </select>
 
         <select id="ordenTabla" onchange="renderizarTabla()" class="input-control">
@@ -354,7 +354,7 @@
         </select>
 
         <div class="search-flex">
-          <input type="text" id="busquedaTabla" oninput="renderizarTabla()" placeholder="Buscar paciente, identificación, EPS, servicio, CIE-10 o diagnóstico..." class="input-control" />
+          <input type="text" id="busquedaTabla" oninput="renderizarTabla()" placeholder="Buscar paciente, identificación, EPS, estación, cama, CIE-10 o diagnóstico..." class="input-control" />
         </div>
 
         <div id="resumenContador" class="count-pill">0 registro(s)</div>
@@ -369,7 +369,7 @@
               <th>Identificación</th>
               <th>Paciente</th>
               <th>Entidad / EPS</th>
-              <th>Servicio / Ámbito</th>
+              <th>Servicio / Estación</th>
               <th>Ubicación / Cama</th>
               <th style="text-align:center;">Días Estancia</th>
               <th>CIE-10 & Diagnóstico</th>
@@ -383,7 +383,7 @@
       <div id="estadoVacio" class="empty-state">
         <h3>No hay pacientes de Urgencias para los filtros seleccionados</h3>
         <p>
-          Sube o arrastra archivos de censo (Excel, CSV, PDF o Word) en las instituciones de la regional activa. El sistema filtrará automáticamente solo <strong>Urgencias, Observación, Transición y Pensionado</strong> y los clasificará en las 8 pestañas por CIE-10.
+          Sube o arrastra archivos de censo (Excel, CSV, PDF o Word) en las instituciones de la regional activa. El sistema detectará <strong>Urgencias, Observación, Transición y Pensionado</strong> (tanto por Servicio/Estación como por Cama) y los clasificará en las 8 pestañas por CIE-10.
         </p>
       </div>
     </section>
@@ -637,18 +637,25 @@
     ];
 
     // =========================================================================
-    // FILTRO ESTRICTO DE PUERTA DE ENTRADA:
-    // SOLO PERMITE: URGENCIAS, OBSERVACIÓN, TRANSICIÓN O PENSIONADO
+    // FILTRO DE PUERTA DE ENTRADA:
+    // DETECTA EN SERVICIO, ESTACIÓN O CAMA:
+    // URGENCIAS (URG), OBSERVACIÓN (OBS), TRANSICIÓN O PENSIONADO
     // =========================================================================
-    function esPacienteDeUrgenciasOPuertaEntrada(servicioRaw, camaRaw = "", pisoRaw = "") {
-      const texto = `${servicioRaw || ""} ${camaRaw || ""} ${pisoRaw || ""}`
+    function evaluarPuertaEntrada(servicioRaw, camaRaw = "", pisoRaw = "") {
+      const norm = (str) => (str || "")
+        .toString()
         .toUpperCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .trim();
 
-      // Palabras clave permitidas explícitamente
-      const permitidos = [
+      const servNorm = norm(servicioRaw);
+      const camaNorm = norm(camaRaw);
+      const pisoNorm = norm(pisoRaw);
+      const combinado = `${servNorm} | ${camaNorm} | ${pisoNorm}`;
+
+      // Coincidencias completas
+      const palabrasPermitidas = [
         "URGENCIA",
         "EMERGENCIA",
         "OBSERVACION",
@@ -658,10 +665,40 @@
         "REANIMACION"
       ];
 
-      return permitidos.some(kw => texto.includes(kw));
+      // Abreviaturas frecuentes en columnas de Cama / Estación (ej: "URG-01", "OBS 04", "URG/OBS")
+      const abreviaturasPermitidas = /(^|[\s\/\-_.,(])(URG|OBS|TRN|PENS)([\s\/\-_.,)\d]|$)/;
+
+      const coincidePalabra = palabrasPermitidas.some(kw => combinado.includes(kw));
+      const coincideAbrev = abreviaturasPermitidas.test(camaNorm) || abreviaturasPermitidas.test(servNorm);
+
+      if (!coincidePalabra && !coincideAbrev) {
+        return { esValido: false, servicioNormalizado: servicioRaw || "" };
+      }
+
+      // Si el servicio/estación venía vacío pero en la Cama dice "Urgencias/Observación" o "Obs", asignarlo como Urgencias
+      let servicioResultante = servicioRaw;
+      if (!servicioResultante) {
+        if (camaNorm.includes("OBSERVACION") || /\bOBS\b/.test(camaNorm)) {
+          servicioResultante = "Urgencias / Observación";
+        } else if (camaNorm.includes("TRANSICION")) {
+          servicioResultante = "Transición Urgencias";
+        } else if (camaNorm.includes("PENSIONADO")) {
+          servicioResultante = "Pensionado Urgencias";
+        } else {
+          servicioResultante = "Urgencias";
+        }
+      } else if (
+        !palabrasPermitidas.some(kw => servNorm.includes(kw)) &&
+        (camaNorm.includes("URGENCIA") || camaNorm.includes("OBSERVACION") || /\b(URG|OBS)\b/.test(camaNorm))
+      ) {
+        // Caso en que la estación dice otra cosa pero la Cama dice "Urgencias / Observación"
+        servicioResultante = `${servicioRaw} (${camaRaw})`;
+      }
+
+      return { esValido: true, servicioNormalizado: servicioResultante };
     }
 
-    // 3. CLASIFICADOR AUTOMÁTICO POR CIE-10 + SERVICIO + DIAGNÓSTICO
+    // 3. CLASIFICADOR AUTOMÁTICO POR CIE-10 + SERVICIO/ESTACIÓN + DIAGNÓSTICO
     function clasificarPorCIE10(codigoRaw, diagnosticoRaw = "", servicioRaw = "") {
       const cie = (codigoRaw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
       const diag = (diagnosticoRaw || "").toUpperCase();
@@ -763,10 +800,10 @@
       if (nuevosPacientes.length > 0) {
         pacientes.push(...nuevosPacientes);
         actualizarTodo();
-        const notaDescarte = totalDescartados > 0 ? ` (${totalDescartados} de hospitalización/otros servicios omitidos)` : "";
+        const notaDescarte = totalDescartados > 0 ? ` (${totalDescartados} de otros servicios omitidos)` : "";
         mostrarToast(`✅ ${nuevosPacientes.length} paciente(s) de Urgencias/Obs/Transición/Pensionado cargados en ${ips.nombre}${notaDescarte}`);
       } else {
-        mostrarToast(`⚠️ No se encontraron pacientes clasificados en Urgencias, Observación, Transición o Pensionado en ${files[0].name} (${totalDescartados} registros de otros servicios omitidos).`);
+        mostrarToast(`⚠️ No se encontraron pacientes en Urgencias, Observación, Transición o Pensionado en ${files[0].name} (${totalDescartados} registros omitidos).`);
       }
     }
 
@@ -821,12 +858,13 @@
       });
     }
 
+    // DETECTA ENCABEZADOS (INCLUIDO "ESTACION") Y HEREDA GRUPOS DE SERVICIO/ESTACIÓN
     function convertirMatrizAObjetos(matrix) {
       let headerRowIdx = -1;
       const palabrasClave = [
         "ATENCION", "PACIENTE", "NOMBRE", "DOCUMENTO", "IDENTIFICACION",
-        "CEDULA", "CAMA", "ESTANCIA", "DIAS", "ENTIDAD", "REGIMEN",
-        "CIE", "DIAGNOSTICO", "DX", "SERVICIO", "PISO", "AMBITO"
+        "CEDULA", "CAMA", "ESTACION", "ESTANCIA", "DIAS", "ENTIDAD",
+        "REGIMEN", "CIE", "DIAGNOSTICO", "DX", "SERVICIO", "PISO", "AMBITO"
       ];
 
       for (let i = 0; i < Math.min(matrix.length, 30); i++) {
@@ -860,10 +898,10 @@
         const primeraCelda = String(row[0] || "").trim();
         const textoFila = celdasNoVacias.join(" ");
 
-        // Detectar filas separadoras de bloque tipo: "Emergencia Y Trauma Hic General - Total Pacientes: 18"
+        // Detectar filas separadoras de grupo tipo: "Emergencia Y Trauma Hic General - Total Pacientes: 18" o "Estación: Urgencias"
         if (
           /total\s*pacientes\s*:/i.test(textoFila) ||
-          (celdasNoVacias.length <= 2 && primeraCelda.length > 6 && isNaN(Number(primeraCelda)))
+          (celdasNoVacias.length <= 2 && primeraCelda.length > 5 && isNaN(Number(primeraCelda)))
         ) {
           servicioGrupoActual = primeraCelda.split(/-\s*total\s*pacientes/i)[0].trim();
           continue;
@@ -874,7 +912,12 @@
           obj[h] = row[cIdx] !== undefined ? row[cIdx] : "";
         });
 
-        if (servicioGrupoActual && !Object.keys(obj).some(k => k.toUpperCase().includes("SERVICIO") && String(obj[k]).trim() !== "")) {
+        const tieneColServicioOEstacion = Object.keys(obj).some(k => {
+          const kNorm = k.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          return (kNorm.includes("SERVICIO") || kNorm.includes("ESTACION")) && String(obj[k]).trim() !== "";
+        });
+
+        if (servicioGrupoActual && !tieneColServicioOEstacion) {
           obj["SERVICIO_GRUPO"] = servicioGrupoActual;
         }
 
@@ -931,7 +974,7 @@
             ENTIDAD: "No especificada",
             SERVICIO: clean,
             PISO: "",
-            CAMA: "S/A",
+            CAMA: clean,
             ESTANCIA: "1",
             CIE10: matchCIE ? matchCIE[1] : "",
             DIAGNOSTICO: clean.substring(0, 120)
@@ -972,7 +1015,9 @@
         const entidad = getVal(["ENTIDAD", "EPS", "ASEGURADORA", "ADMINISTRADORA", "CONVENIO"]) || "No especificada";
         const cie10Raw = getVal(["CIE10", "CIE-10", "CIE", "COD_DX", "COD DX", "CODIGO_DX", "COD_DIAG"]);
         const diagnostico = getVal(["DIAGNOSTICO", "DESCRIPCION", "DX_PRINCIPAL", "DX", "ENFERMEDAD", "MOTIVO", "PATOLOGIA"]);
-        const servicio = getVal(["SERVICIO_GRUPO", "SERVICIO", "AMBITO", "UNIDAD", "AREA", "SECCION", "ESPECIALIDAD"]);
+
+        // Leer tanto SERVICIO como ESTACION (y agrupador de bloque)
+        const servicioRaw = getVal(["SERVICIO_GRUPO", "ESTACION", "SERVICIO", "AMBITO", "UNIDAD", "AREA", "SECCION", "ESPECIALIDAD"]);
         const piso = getVal(["PISO", "TORRE", "PABELLON", "BLOQUE", "SEDE", "ALA"]);
         const cama = getVal(["CAMA", "UBICACION", "CUBICULO", "BOX", "CAMILLA", "HABITACION", "HAB"]);
         const estanciaStr = getVal(["NO. DIAS ESTANCIA", "DIAS ESTANCIA", "ESTANCIA", "DIAS", "PERMANENCIA", "HOSP"]);
@@ -987,9 +1032,11 @@
         ) return;
 
         // =====================================================================
-        // FILTRO OBLIGATORIO: SOLO URGENCIAS, OBSERVACIÓN, TRANSICIÓN, PENSIONADO
+        // FILTRO OBLIGATORIO DE PUERTA DE ENTRADA:
+        // EVALÚA SERVICIO, ESTACIÓN Y CAMA (INCLUYE "URGENCIAS/OBSERVACION" EN CAMA)
         // =====================================================================
-        if (!esPacienteDeUrgenciasOPuertaEntrada(servicio, cama, piso)) {
+        const evaluacion = evaluarPuertaEntrada(servicioRaw, cama, piso);
+        if (!evaluacion.esValido) {
           descartados++;
           return;
         }
@@ -1003,7 +1050,7 @@
           if (m) cieLimpio = m[1];
         }
 
-        const servicioFinal = servicio || "Urgencias";
+        const servicioFinal = evaluacion.servicioNormalizado || "Urgencias";
         const diasEstancia = estanciaStr !== "" ? (parseInt(estanciaStr.replace(/[^\d]/g, ""), 10) || 0) : 1;
         const cuadroAsignado = clasificarPorCIE10(cieLimpio, diagnostico, servicioFinal);
 
@@ -1019,10 +1066,10 @@
           entidad,
           servicio: servicioFinal,
           piso: piso || "Urgencias",
-          cama: cama || "Por asignar",
+          cama: cama || "Urgencias",
           diasEstancia,
           cie10: cieLimpio || "S/C",
-          diagnostico: diagnostico || `Servicio: ${servicioFinal} (Sin columna CIE-10 en el reporte)`,
+          diagnostico: diagnostico || `Estación/Servicio: ${servicioFinal} (Sin columna CIE-10 en el reporte)`,
           origen: nombreArchivo
         });
       });
@@ -1072,13 +1119,13 @@
     function cargarDemo() {
       const ipsBga = CATALOGO_IPS.filter(i => i.regional === "BUCARAMANGA");
       const demoData = [
-        { ips: ipsBga[30], id: "CC 1006458921", pac: "CARLOS ALBERTO MENDOZA", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Adultos", piso: "Urgencias", cama: "U-102", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "RptCensoPacientesFCV.xlsx" },
-        { ips: ipsBga[23], id: "CC 31456789", pac: "MARIA FERNANDA GOMEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PAC-PREMIUM", serv: "Observación Cardiología", piso: "Observación", cama: "OBS-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "RptCensoPacientesFCV.xlsx" },
-        { ips: ipsBga[15], id: "CC 1113654987", pac: "JUAN SEBASTIAN ORTIZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Observación Urgencias", piso: "Observación", cama: "OBS-204", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_Comuneros.pdf" },
-        { ips: ipsBga[11], id: "CC 66890123", pac: "LAURA VALENTINA RIOS", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Obstétricas", piso: "Urgencias", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanLuis.docx" },
-        { ips: ipsBga[9], id: "CC 14890234", pac: "HECTOR FABIO CAICEDO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Transición Urgencias", piso: "Transición", cama: "TRN-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Chicamocha.xlsx" },
-        { ips: ipsBga[22], id: "CC 1061789456", pac: "ANDRES FELIPE MUÑOZ", ent: "COMPAÑIA MUNDIAL DE SEGUROS S.A. - ACCIDENTES DE TRANSITO", serv: "Emergencia Y Trauma Hic General", piso: "Urgencias", cama: "NCX-03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_MedicalDuarte.xlsx" },
-        { ips: ipsBga[13], id: "CC 1144098765", pac: "DIANA CAROLINA VELEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Pensionado Urgencias", piso: "Pensionado", cama: "PEN-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_SanCamilo.csv" },
+        { ips: ipsBga[30], id: "CC 1006458921", pac: "CARLOS ALBERTO MENDOZA", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Estación Urgencias Adultos", piso: "Urgencias", cama: "Urgencias/Observación 02", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "RptCensoPacientesFCV.xlsx" },
+        { ips: ipsBga[23], id: "CC 31456789", pac: "MARIA FERNANDA GOMEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PAC-PREMIUM", serv: "Estación Observación Cardiología", piso: "Observación", cama: "OBS-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "RptCensoPacientesFCV.xlsx" },
+        { ips: ipsBga[15], id: "CC 1113654987", pac: "JUAN SEBASTIAN ORTIZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Observación Urgencias", piso: "Observación", cama: "Urgencias/Observación 14", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_Comuneros.pdf" },
+        { ips: ipsBga[11], id: "CC 66890123", pac: "LAURA VALENTINA RIOS", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Estación Urgencias Obstétricas", piso: "Urgencias", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanLuis.docx" },
+        { ips: ipsBga[9], id: "CC 14890234", pac: "HECTOR FABIO CAICEDO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Estación Transición", piso: "Transición", cama: "TRN-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Chicamocha.xlsx" },
+        { ips: ipsBga[22], id: "CC 1061789456", pac: "ANDRES FELIPE MUÑOZ", ent: "COMPAÑIA MUNDIAL DE SEGUROS S.A. - ACCIDENTES DE TRANSITO", serv: "Emergencia Y Trauma Hic General", piso: "Urgencias", cama: "Urgencias/Observación 03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_MedicalDuarte.xlsx" },
+        { ips: ipsBga[13], id: "CC 1144098765", pac: "DIANA CAROLINA VELEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Estación Pensionado", piso: "Pensionado", cama: "PEN-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_SanCamilo.csv" },
         { ips: ipsBga[30], id: "CC 98345120", pac: "JORGE ENRIQUE DELGADO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Triage II", piso: "Urgencias", cama: "GEN-14", dias: 1, cie: "R51X", diag: "CEFALEA INESPECIFICA EN ESTUDIO", origen: "RptCensoPacientesFCV.xlsx" }
       ];
 
@@ -1102,7 +1149,7 @@
       }));
 
       actualizarTodo();
-      mostrarToast("✅ Datos demo cargados (solo Urgencias, Observación, Transición y Pensionado)");
+      mostrarToast("✅ Datos demo cargados (Estaciones y Camas de Urgencias/Observación/Transición/Pensionado)");
     }
 
     function limpiarTodo() {
@@ -1242,7 +1289,7 @@
       selectEnt.innerHTML = `<option value="TODAS">Todas las EPS / Entidades (${entUnicas.length})</option>` +
         entUnicas.map(e => `<option value="${e}">${e}</option>`).join("");
 
-      selectServ.innerHTML = `<option value="TODOS">Todos los Servicios (${servUnicos.length})</option>` +
+      selectServ.innerHTML = `<option value="TODOS">Todos los Servicios / Estaciones (${servUnicos.length})</option>` +
         servUnicos.map(s => `<option value="${s}">${s}</option>`).join("");
 
       if (ipsUnicas.includes(valIps)) selectIps.value = valIps;
@@ -1345,7 +1392,7 @@
         "IDENTIFICACIÓN": p.identificacion,
         "PACIENTE": p.paciente,
         "ENTIDAD / EPS": p.entidad,
-        "SERVICIO / ÁMBITO": p.servicio,
+        "SERVICIO / ESTACIÓN": p.servicio,
         "UBICACIÓN / CAMA": p.cama,
         "DÍAS ESTANCIA": p.diasEstancia,
         "CIE-10": p.cie10,
