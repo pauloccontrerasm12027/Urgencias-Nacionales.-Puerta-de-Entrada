@@ -124,7 +124,6 @@
     .tag-count { font-size: 11px; font-weight: 700; background-color: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
     .ips-title { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 12px; line-height: 1.35; }
 
-    /* BOTÓN DE SUBIDA CON INPUT DIRECTO SUPERPUESTO */
     .upload-wrapper {
       position: relative;
       display: block;
@@ -282,8 +281,8 @@
             <option value="TODAS">Todas las Regionales (216 IPS)</option>
             <option value="BARRANQUILLA">Regional BARRANQUILLA (41)</option>
             <option value="BOGOTA">Regional BOGOTA (48)</option>
-            <option value="BUCARAMANGA">Regional BUCARAMANGA (35)</option>
-            <option value="CALI" selected>Regional CALI (26)</option>
+            <option value="BUCARAMANGA" selected>Regional BUCARAMANGA (35)</option>
+            <option value="CALI">Regional CALI (26)</option>
             <option value="CENTRO ORIENTE">Regional CENTRO ORIENTE (41)</option>
             <option value="MEDELLIN">Regional MEDELLIN (25)</option>
           </select>
@@ -319,12 +318,16 @@
       <div id="contenedorPestanas" class="tabs-bar"></div>
 
       <div class="filters-bar">
-        <select id="filtroIpsTabla" onchange="renderizarTabla()" class="input-control" style="min-width:200px;">
+        <select id="filtroIpsTabla" onchange="renderizarTabla()" class="input-control" style="min-width:190px;">
           <option value="TODAS">Todas las IPS</option>
         </select>
 
-        <select id="filtroPisoTabla" onchange="renderizarTabla()" class="input-control" style="min-width:150px;">
-          <option value="TODOS">Todos los Pisos</option>
+        <select id="filtroEntidadTabla" onchange="renderizarTabla()" class="input-control" style="min-width:190px;">
+          <option value="TODAS">Todas las EPS / Entidades</option>
+        </select>
+
+        <select id="filtroServicioTabla" onchange="renderizarTabla()" class="input-control" style="min-width:170px;">
+          <option value="TODOS">Todos los Servicios</option>
         </select>
 
         <select id="ordenTabla" onchange="renderizarTabla()" class="input-control">
@@ -335,7 +338,7 @@
         </select>
 
         <div class="search-flex">
-          <input type="text" id="busquedaTabla" oninput="renderizarTabla()" placeholder="Buscar paciente, identificación, cama, piso, CIE-10 o diagnóstico..." class="input-control" />
+          <input type="text" id="busquedaTabla" oninput="renderizarTabla()" placeholder="Buscar paciente, identificación, EPS, servicio, CIE-10 o diagnóstico..." class="input-control" />
         </div>
 
         <div id="resumenContador" class="count-pill">0 registro(s)</div>
@@ -349,8 +352,8 @@
               <th>Regional / Ciudad / IPS</th>
               <th>Identificación</th>
               <th>Paciente</th>
+              <th>Entidad / EPS</th>
               <th>Servicio</th>
-              <th>Piso</th>
               <th>Ubicación / Cama</th>
               <th style="text-align:center;">Días Estancia</th>
               <th>CIE-10 & Diagnóstico</th>
@@ -376,7 +379,6 @@
   </div>
 
   <script>
-    // Evitar que el navegador abra/descargue archivos al arrastrarlos fuera de una tarjeta
     window.addEventListener("dragover", (e) => e.preventDefault());
     window.addEventListener("drop", (e) => e.preventDefault());
 
@@ -393,12 +395,12 @@
     ];
 
     let pestanaActiva = "TODAS";
-    let regionalActiva = "CALI";
+    let regionalActiva = "BUCARAMANGA";
     let mostrarTodasIps = false;
     let pacientes = [];
     let maestroCIE10 = {};
 
-    // 2. CATÁLOGO OFICIAL EXTRAÍDO DE HOJA CENSO (COLUMNA N = INSTITUCION, CU = REGIONAL, CW = CIUDAD)
+    // 2. CATÁLOGO OFICIAL DE 216 INSTITUCIONES (HOJA CENSO: COLUMNA N, CU, CW)
     const CATALOGO_IPS = [
       { id: "ips-1", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "CENTRO TERAPEUTICO RE ENCONTRARSE SAS" },
       { id: "ips-2", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "CLINICA EL CARMEN" },
@@ -618,10 +620,12 @@
       { id: "ips-216", ciudad: "RIONEGRO", regional: "MEDELLIN", nombre: "SOCIEDAD MEDICA DE RIONEGRO S A" }
     ];
 
-    // 3. CLASIFICADOR AUTOMÁTICO POR CIE-10 + RESTO A URGENCIAS GENERALES
-    function clasificarPorCIE10(codigoRaw, diagnosticoRaw = "") {
+    // 3. CLASIFICADOR AUTOMÁTICO POR CIE-10 + SERVICIO + DIAGNÓSTICO
+    function clasificarPorCIE10(codigoRaw, diagnosticoRaw = "", servicioRaw = "") {
       const cie = (codigoRaw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
       const diag = (diagnosticoRaw || "").toUpperCase();
+      const serv = (servicioRaw || "").toUpperCase();
+      const textoCombinado = `${diag} ${serv}`;
 
       if (cie) {
         if (maestroCIE10[cie]) return maestroCIE10[cie];
@@ -630,37 +634,37 @@
       }
 
       if (/^(A|B)\d{2}/.test(cie) || /^(J0[0-6]|J1[0-8]|J2[0-2]|N390|L0[0-8]|G0[0-3])/.test(cie) ||
-          /(SEPSIS|CHOQUE SEPTICO|DENGUE|INFECCION|NEUMONIA|CELULITIS|ABSCESO|MENINGITIS|COVID|VIH|TUBERCULOSIS|MALARIA)/.test(diag)) {
+          /(SEPSIS|CHOQUE SEPTICO|DENGUE|INFECCION|NEUMONIA|CELULITIS|ABSCESO|MENINGITIS|COVID|VIH|TUBERCULOSIS|MALARIA)/.test(textoCombinado)) {
         return "Urgencias Infecciones";
       }
 
       if ((/^I\d{2}/.test(cie) && !/^I6[0-2]/.test(cie)) || /^(R07|R00|R55)/.test(cie) ||
-          /(INFARTO|ANGINA|ARRITMIA|FIBRILACION AURICULAR|INSUFICIENCIA CARDIACA|FALLA CARDIACA|CRISIS HIPERTENSIVA|BLOQUEO AV|PERICARDITIS|TROMBOEMBOLISMO PULMONAR|DOLOR TORACICO)/.test(diag)) {
+          /(INFARTO|ANGINA|ARRITMIA|FIBRILACION AURICULAR|INSUFICIENCIA CARDIACA|FALLA CARDIACA|CRISIS HIPERTENSIVA|BLOQUEO AV|PERICARDITIS|TROMBOEMBOLISMO PULMONAR|DOLOR TORACICO|CARDIOLOG)/.test(textoCombinado)) {
         return "Urgencias Cardiología";
       }
 
       if (/^O\d{2}/.test(cie) || /^N(7[0-9]|8[0-9]|9[0-8])/.test(cie) ||
-          /(EMBARAZO|GESTANTE|PARTO|PUERPERIO|PREECLAMPSIA|ECLAMPSIA|ABORTO|ECTOPICO|HEMORRAGIA UTERINA|METRORRAGIA|PLACENTA|CESAREA|GINECOLOG)/.test(diag)) {
+          /(EMBARAZO|GESTANTE|PARTO|PUERPERIO|PREECLAMPSIA|ECLAMPSIA|ABORTO|ECTOPICO|HEMORRAGIA UTERINA|METRORRAGIA|PLACENTA|CESAREA|GINECOLOG|OBSTETRIC)/.test(textoCombinado)) {
         return "Urgencias Gineco-obstétricas";
       }
 
       if (/^F\d{2}/.test(cie) || /^X(6\d|7\d|8[0-4])/.test(cie) || /^R45/.test(cie) ||
-          /(PSIQUIAT|ESQUIZOFRENIA|PSICOSIS|DEPRESION|SUICIDA|AUTOLESION|AGITACION PSICOMOTORA|BIPOLAR|ANSIEDAD SEVERA|ABSTINENCIA|SOBREDOSIS)/.test(diag)) {
+          /(PSIQUIAT|ESQUIZOFRENIA|PSICOSIS|DEPRESION|SUICIDA|AUTOLESION|AGITACION PSICOMOTORA|BIPOLAR|ANSIEDAD SEVERA|ABSTINENCIA|SOBREDOSIS|SALUD MENTAL)/.test(textoCombinado)) {
         return "Urgencias Psiquiátricas";
       }
 
       if (/^(S02|S06|S1[2-4]|S2[2-4]|S3[2-4]|I6[0-2]|C7[0-2]|D3[2-3]|G91|G93)/.test(cie) ||
-          /(TRAUMA CRANEO|TCE|HEMATOMA SUBDURAL|HEMATOMA EPIDURAL|HEMORRAGIA SUBARACNOIDEA|HEMORRAGIA INTRACEREBRAL|ANEURISMA CEREBRAL|HIDROCEFALIA|TUMOR CEREBRAL|RAQUIMEDULAR|COMPRESION MEDULAR|NEUROCIRUGIA)/.test(diag)) {
+          /(TRAUMA CRANEO|TCE|HEMATOMA SUBDURAL|HEMATOMA EPIDURAL|HEMORRAGIA SUBARACNOIDEA|HEMORRAGIA INTRACEREBRAL|ANEURISMA CEREBRAL|HIDROCEFALIA|TUMOR CEREBRAL|RAQUIMEDULAR|COMPRESION MEDULAR|NEUROCIRUGIA|NEUROCX)/.test(textoCombinado)) {
         return "Urgencias Neurocx";
       }
 
       if (/^(K3[5-8]|K4[0-6]|K56|K57|K63|K65|K8[0-5]|N20|S\d{2}|T[0-7]\d)/.test(cie) ||
-          /(APENDICITIS|COLECISTITIS|COLANGITIS|PERITONITIS|OBSTRUCCION INTESTINAL|HERNIA INCARCERADA|HERNIA ESTRANGULADA|ABDOMEN AGUDO|FRACTURA|HERIDA POR ARMA|TRAUMA ABDOMINAL|TRAUMA DE TORAX|QUEMADURA|LUXACION|LITIASIS RENAL)/.test(diag)) {
+          /(APENDICITIS|COLECISTITIS|COLANGITIS|PERITONITIS|OBSTRUCCION INTESTINAL|HERNIA INCARCERADA|HERNIA ESTRANGULADA|ABDOMEN AGUDO|FRACTURA|HERIDA POR ARMA|TRAUMA ABDOMINAL|TRAUMA DE TORAX|QUEMADURA|LUXACION|LITIASIS RENAL|CIRUGIA|QUIRURG)/.test(textoCombinado)) {
         return "Urgencias Quirúrgicas";
       }
 
       if (/^(D[5-8]\d|E\d{2}|G\d{2}|I6[3-9]|J[3-9]\d|K\d{2}|M\d{2}|N[0-3]\d)/.test(cie) ||
-          /(DIABETES|CETOACIDOSIS|HIPOGLUCEMIA|EPOC|ASMA|ACV ISQUEMICO|INFARTO CEREBRAL|EPILEPSIA|CONVULSION|HEMORRAGIA DIGESTIVA|CIRROSIS|INSUFICIENCIA RENAL|ENFERMEDAD RENAL|ANEMIA|LUPUS|TROMBOSIS VENOSA)/.test(diag)) {
+          /(DIABETES|CETOACIDOSIS|HIPOGLUCEMIA|EPOC|ASMA|ACV ISQUEMICO|INFARTO CEREBRAL|EPILEPSIA|CONVULSION|HEMORRAGIA DIGESTIVA|CIRROSIS|INSUFICIENCIA RENAL|ENFERMEDAD RENAL|ANEMIA|LUPUS|TROMBOSIS VENOSA|MEDICINA INTERNA)/.test(textoCombinado)) {
         return "Urgencias Médicas";
       }
 
@@ -753,7 +757,6 @@
             const workbook = XLSX.read(data, { type: 'array' });
             let todasLasFilas = [];
 
-            // Priorizar hoja CENSO si existe, de lo contrario leer todas
             const hojas = workbook.SheetNames.some(s => s.toUpperCase() === "CENSO")
               ? workbook.SheetNames.filter(s => s.toUpperCase() === "CENSO")
               : workbook.SheetNames;
@@ -773,37 +776,66 @@
       });
     }
 
+    // DETECTA ENCABEZADOS REALES Y HEREDA SUB-ENCABEZADOS DE SERVICIO (FORMATO FCV / HIC / SAHI)
     function convertirMatrizAObjetos(matrix) {
-      let headerRowIdx = 0;
+      let headerRowIdx = -1;
       const palabrasClave = [
-        "PACIENTE", "NOMBRE", "APELLIDO", "USUARIO", "AFILIADO",
-        "IDENTIFICACION", "DOCUMENTO", "CEDULA", "DOC", "HISTORIA",
-        "CIE", "DIAGNOSTICO", "DX", "PATOLOGIA",
-        "CAMA", "HABITACION", "UBICACION", "ESTANCIA", "DIAS", "SERVICIO", "PISO"
+        "ATENCION", "PACIENTE", "NOMBRE", "DOCUMENTO", "IDENTIFICACION",
+        "CEDULA", "CAMA", "ESTANCIA", "DIAS", "ENTIDAD", "REGIMEN",
+        "CIE", "DIAGNOSTICO", "DX", "SERVICIO", "PISO"
       ];
 
+      // Buscar la fila que tenga al menos 3 encabezados reales (evita filas de fecha/logo)
       for (let i = 0; i < Math.min(matrix.length, 30); i++) {
-        const rowStr = matrix[i].map(c => String(c || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")).join(" ");
+        const rowStr = matrix[i]
+          .map(c => String(c || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim())
+          .join(" | ");
         const coincidencias = palabrasClave.filter(kw => rowStr.includes(kw)).length;
-        if (coincidencias >= 2) {
+        if (coincidencias >= 3) {
           headerRowIdx = i;
           break;
         }
       }
 
+      if (headerRowIdx === -1) headerRowIdx = 0;
+
       const headers = matrix[headerRowIdx].map((h, idx) => {
         const clean = String(h || "").trim();
         return clean !== "" ? clean : `COL_${idx}`;
       });
+
       const objetos = [];
+      let servicioGrupoActual = "";
 
       for (let r = headerRowIdx + 1; r < matrix.length; r++) {
         const row = matrix[r];
-        if (!row || !row.some(cell => String(cell || "").trim() !== "")) continue;
+        if (!row) continue;
+
+        const celdasNoVacias = row.map(c => String(c || "").trim()).filter(c => c !== "");
+        if (celdasNoVacias.length === 0) continue;
+
+        const primeraCelda = String(row[0] || "").trim();
+        const textoFila = celdasNoVacias.join(" ");
+
+        // Detectar filas separadoras de grupo tipo: "Emergencia Y Trauma Hic General - Total Pacientes: 18"
+        if (
+          /total\s*pacientes\s*:/i.test(textoFila) ||
+          (celdasNoVacias.length <= 2 && primeraCelda.length > 8 && isNaN(Number(primeraCelda)))
+        ) {
+          servicioGrupoActual = primeraCelda.split(/-\s*total\s*pacientes/i)[0].trim();
+          continue;
+        }
+
         const obj = {};
         headers.forEach((h, cIdx) => {
           obj[h] = row[cIdx] !== undefined ? row[cIdx] : "";
         });
+
+        // Si el archivo no tiene columna SERVICIO pero sí tiene agrupador por bloque, asignarlo
+        if (servicioGrupoActual && !Object.keys(obj).some(k => k.toUpperCase().includes("SERVICIO") && String(obj[k]).trim() !== "")) {
+          obj["SERVICIO_GRUPO"] = servicioGrupoActual;
+        }
+
         objetos.push(obj);
       }
       return objetos;
@@ -854,6 +886,7 @@
           registros.push({
             IDENTIFICACION: matchDoc ? matchDoc[1] : `REG-${idx + 1}`,
             PACIENTE: "PACIENTE IDENTIFICADO",
+            ENTIDAD: "No especificada",
             SERVICIO: "Urgencias",
             PISO: "Piso 1",
             CAMA: "S/A",
@@ -875,9 +908,10 @@
           norm[cleanKey] = row[k];
         });
 
-        const getVal = (claves) => {
+        const getVal = (claves, excluir = []) => {
           for (const key of claves) {
             for (const actualKey of Object.keys(norm)) {
+              if (excluir.some(ex => actualKey.includes(ex))) continue;
               if (actualKey.includes(key) && norm[actualKey] !== "" && norm[actualKey] !== null) {
                 return String(norm[actualKey]).trim();
               }
@@ -886,18 +920,28 @@
           return "";
         };
 
-        const identificacion = getVal(["IDENTIFICACION", "DOCUMENTO", "CEDULA", "NUM_DOC", "NRO_DOC", "NRO DOC", "HISTORIA", "CC", "ID"]);
+        // Evitar confundir "Tipo Documento" (CC/TI) con "Documento" (número)
+        const tipoDoc = getVal(["TIPO DOCUMENTO", "TIPO_DOC", "TIPODOC"]);
+        const numDoc = getVal(["DOCUMENTO", "IDENTIFICACION", "CEDULA", "NUM_DOC", "NRO_DOC", "NRO DOC", "HISTORIA"], ["TIPO"]);
+        const identificacion = numDoc ? (tipoDoc ? `${tipoDoc} ${numDoc}` : numDoc) : "";
+
         const paciente = getVal(["PACIENTE", "NOMBRE", "USUARIO", "AFILIADO", "APELLIDO"]);
-        const cie10Raw = getVal(["CIE10", "CIE-10", "CIE", "COD_DX", "COD DX", "CODIGO_DX", "COD_DIAG", "DX_PRINCIPAL", "CODIGO"]);
+        const entidad = getVal(["ENTIDAD", "EPS", "ASEGURADORA", "ADMINISTRADORA", "CONVENIO"]) || "No especificada";
+        const cie10Raw = getVal(["CIE10", "CIE-10", "CIE", "COD_DX", "COD DX", "CODIGO_DX", "COD_DIAG"]);
         const diagnostico = getVal(["DIAGNOSTICO", "DESCRIPCION", "DX_PRINCIPAL", "DX", "ENFERMEDAD", "MOTIVO", "PATOLOGIA"]);
-        const servicio = getVal(["SERVICIO", "UNIDAD", "AREA", "SECCION", "ESPECIALIDAD"]) || "Urgencias";
+        const servicio = getVal(["SERVICIO_GRUPO", "SERVICIO", "UNIDAD", "AREA", "SECCION", "ESPECIALIDAD"]) || "Urgencias";
         const piso = getVal(["PISO", "TORRE", "PABELLON", "BLOQUE", "SEDE", "ALA"]) || "Piso 1";
         const cama = getVal(["CAMA", "UBICACION", "CUBICULO", "BOX", "CAMILLA", "HABITACION", "HAB"]) || "Por asignar";
-        const estanciaStr = getVal(["ESTANCIA", "DIAS", "TIEMPO", "PERMANENCIA", "HOSP"]);
+        const estanciaStr = getVal(["NO. DIAS ESTANCIA", "DIAS ESTANCIA", "ESTANCIA", "DIAS", "PERMANENCIA", "HOSP"]);
 
         if (!identificacion && !paciente && !cie10Raw && !diagnostico) return;
         const pUpper = paciente.toUpperCase();
-        if (pUpper === "PACIENTE" || pUpper.startsWith("TOTAL") || pUpper.startsWith("SUBTOTAL")) return;
+        if (
+          pUpper === "PACIENTE" ||
+          pUpper.startsWith("TOTAL") ||
+          pUpper.startsWith("SUBTOTAL") ||
+          pUpper.includes("FECHA DE GENERACION")
+        ) return;
 
         let cieLimpio = cie10Raw.toUpperCase().trim();
         if (!cieLimpio && diagnostico) {
@@ -908,8 +952,8 @@
           if (m) cieLimpio = m[1];
         }
 
-        const diasEstancia = parseInt(estanciaStr.replace(/[^\d]/g, ""), 10) || 1;
-        const cuadroAsignado = clasificarPorCIE10(cieLimpio, diagnostico);
+        const diasEstancia = estanciaStr !== "" ? (parseInt(estanciaStr.replace(/[^\d]/g, ""), 10) || 0) : 1;
+        const cuadroAsignado = clasificarPorCIE10(cieLimpio, diagnostico, servicio);
 
         resultado.push({
           uid: `${ips.id}-${Date.now()}-${index}`,
@@ -920,12 +964,13 @@
           ipsNombre: ips.nombre,
           identificacion: identificacion || `SIN-ID-${index + 1}`,
           paciente: paciente || "PACIENTE SIN NOMBRE",
+          entidad,
           servicio,
           piso,
           cama,
           diasEstancia,
           cie10: cieLimpio || "S/C",
-          diagnostico: diagnostico || "Diagnóstico no especificado (Clasificado en Urgencias Generales)",
+          diagnostico: diagnostico || `Servicio: ${servicio} (Sin columna de diagnóstico CIE-10 en el reporte)`,
           origen: nombreArchivo
         });
       });
@@ -960,7 +1005,7 @@
         });
 
         if (pacientes.length > 0) {
-          pacientes = pacientes.map(p => ({ ...p, cuadro: clasificarPorCIE10(p.cie10, p.diagnostico) }));
+          pacientes = pacientes.map(p => ({ ...p, cuadro: clasificarPorCIE10(p.cie10, p.diagnostico, p.servicio) }));
           actualizarTodo();
         }
         document.getElementById("badgeMaestro").classList.remove("hidden");
@@ -972,29 +1017,28 @@
     }
 
     function cargarDemo() {
-      const ipsCali = CATALOGO_IPS.filter(i => i.regional === "CALI");
+      const ipsBga = CATALOGO_IPS.filter(i => i.regional === "BUCARAMANGA");
       const demoData = [
-        { ips: ipsCali[11], id: "1006458921", pac: "CARLOS ALBERTO MENDOZA", serv: "Urgencias Adultos", piso: "Piso 1", cama: "U-102", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "Censo_PalmaReal.xlsx" },
-        { ips: ipsCali[8], id: "31456789", pac: "MARIA FERNANDA GOMEZ", serv: "Urgencias Reanimación", piso: "Piso 1", cama: "REA-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "Censo_ValleLili.xlsx" },
-        { ips: ipsCali[25], id: "1113654987", pac: "JUAN SEBASTIAN ORTIZ", serv: "Urgencias Cirugía", piso: "Piso 2", cama: "OBS-204", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_TomasUribe.pdf" },
-        { ips: ipsCali[24], id: "66890123", pac: "LAURA VALENTINA RIOS", serv: "Urgencias Obstétricas", piso: "Piso 3", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanFrancisco.docx" },
-        { ips: ipsCali[0], id: "14890234", pac: "HECTOR FABIO CAICEDO", serv: "Urgencias Medicina Interna", piso: "Piso 2", cama: "MED-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Imbanaco.xlsx" },
-        { ips: ipsCali[22], id: "1061789456", pac: "ANDRES FELIPE MUÑOZ", serv: "Urgencias Trauma", piso: "Piso 1", cama: "NCX-03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_Popayan.xlsx" },
-        { ips: ipsCali[9], id: "1144098765", pac: "DIANA CAROLINA VELEZ", serv: "Urgencias Salud Mental", piso: "Piso 4", cama: "PSI-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_Mentesana.csv" },
-        { ips: ipsCali[17], id: "98345120", pac: "JORGE ENRIQUE DELGADO", serv: "Urgencias Triage II", piso: "Piso 1", cama: "GEN-14", dias: 1, cie: "R51X", diag: "CEFALEA INESPECIFICA EN ESTUDIO", origen: "Censo_Pasto.pdf" },
-        { ips: ipsCali[19], id: "27456123", pac: "LUZ MARINA BENAVIDES", serv: "Urgencias Observación", piso: "Piso 1", cama: "GEN-19", dias: 2, cie: "R104", diag: "DOLOR ABDOMINAL NO ESPECIFICADO", origen: "Censo_LaEstancia.docx" },
-        { ips: ipsCali[5], id: "16789432", pac: "RODRIGO ANTONIO SALAZAR", serv: "Urgencias Infectología", piso: "Piso 2", cama: "AIS-02", dias: 8, cie: "A419", diag: "SEPSIS NO ESPECIFICADA DE ORIGEN PULMONAR", origen: "Censo_Occidente.xlsx" }
+        { ips: ipsBga[30], id: "CC 1006458921", pac: "CARLOS ALBERTO MENDOZA", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Emergencia Y Trauma Hic General", piso: "Piso 1", cama: "U-102", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "RptCensoPacientesFCV.xlsx" },
+        { ips: ipsBga[23], id: "CC 31456789", pac: "MARIA FERNANDA GOMEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PAC-PREMIUM", serv: "Urgencias Cardiología FCV", piso: "Piso 1", cama: "REA-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "RptCensoPacientesFCV.xlsx" },
+        { ips: ipsBga[15], id: "CC 1113654987", pac: "JUAN SEBASTIAN ORTIZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Urgencias Cirugía", piso: "Piso 2", cama: "OBS-204", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_Comuneros.pdf" },
+        { ips: ipsBga[11], id: "CC 66890123", pac: "LAURA VALENTINA RIOS", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Obstétricas", piso: "Piso 3", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanLuis.docx" },
+        { ips: ipsBga[9], id: "CC 14890234", pac: "HECTOR FABIO CAICEDO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Medicina Interna", piso: "Piso 2", cama: "MED-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Chicamocha.xlsx" },
+        { ips: ipsBga[22], id: "CC 1061789456", pac: "ANDRES FELIPE MUÑOZ", ent: "COMPAÑIA MUNDIAL DE SEGUROS S.A. - ACCIDENTES DE TRANSITO", serv: "Emergencia Y Trauma Hic General", piso: "Piso 1", cama: "NCX-03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_MedicalDuarte.xlsx" },
+        { ips: ipsBga[13], id: "CC 1144098765", pac: "DIANA CAROLINA VELEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Urgencias Salud Mental", piso: "Piso 4", cama: "PSI-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_SanCamilo.csv" },
+        { ips: ipsBga[30], id: "CC 98345120", pac: "JORGE ENRIQUE DELGADO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Emergencia Y Trauma Hic General", piso: "Piso 1", cama: "GEN-14", dias: 1, cie: "R51X", diag: "CEFALEA INESPECIFICA EN ESTUDIO", origen: "RptCensoPacientesFCV.xlsx" }
       ];
 
       pacientes = demoData.map((d, idx) => ({
         uid: `demo-${idx}-${Date.now()}`,
-        cuadro: clasificarPorCIE10(d.cie, d.diag),
+        cuadro: clasificarPorCIE10(d.cie, d.diag, d.serv),
         regional: d.ips.regional,
         ciudad: d.ips.ciudad,
         ipsId: d.ips.id,
         ipsNombre: d.ips.nombre,
         identificacion: d.id,
         paciente: d.pac,
+        entidad: d.ent,
         servicio: d.serv,
         piso: d.piso,
         cama: d.cama,
@@ -1128,45 +1172,55 @@
     function actualizarSelectoresFiltro() {
       const base = obtenerPacientesPorRegional();
       const selectIps = document.getElementById("filtroIpsTabla");
-      const selectPiso = document.getElementById("filtroPisoTabla");
+      const selectEnt = document.getElementById("filtroEntidadTabla");
+      const selectServ = document.getElementById("filtroServicioTabla");
 
       const valIps = selectIps.value;
-      const valPiso = selectPiso.value;
+      const valEnt = selectEnt.value;
+      const valServ = selectServ.value;
 
       const ipsUnicas = [...new Set(base.map(p => p.ipsNombre))].sort();
-      const pisosUnicos = [...new Set(base.map(p => p.piso))].sort();
+      const entUnicas = [...new Set(base.map(p => p.entidad))].sort();
+      const servUnicos = [...new Set(base.map(p => p.servicio))].sort();
 
       selectIps.innerHTML = `<option value="TODAS">Todas las IPS (${ipsUnicas.length})</option>` +
         ipsUnicas.map(i => `<option value="${i}">${i}</option>`).join("");
 
-      selectPiso.innerHTML = `<option value="TODOS">Todos los Pisos (${pisosUnicos.length})</option>` +
-        pisosUnicos.map(p => `<option value="${p}">${p}</option>`).join("");
+      selectEnt.innerHTML = `<option value="TODAS">Todas las EPS / Entidades (${entUnicas.length})</option>` +
+        entUnicas.map(e => `<option value="${e}">${e}</option>`).join("");
+
+      selectServ.innerHTML = `<option value="TODOS">Todos los Servicios (${servUnicos.length})</option>` +
+        servUnicos.map(s => `<option value="${s}">${s}</option>`).join("");
 
       if (ipsUnicas.includes(valIps)) selectIps.value = valIps;
-      if (pisosUnicos.includes(valPiso)) selectPiso.value = valPiso;
+      if (entUnicas.includes(valEnt)) selectEnt.value = valEnt;
+      if (servUnicos.includes(valServ)) selectServ.value = valServ;
     }
 
     function renderizarTabla() {
       const tbody = document.getElementById("cuerpoTabla");
       const estadoVacio = document.getElementById("estadoVacio");
       const filtroIps = document.getElementById("filtroIpsTabla").value;
-      const filtroPiso = document.getElementById("filtroPisoTabla").value;
+      const filtroEnt = document.getElementById("filtroEntidadTabla").value;
+      const filtroServ = document.getElementById("filtroServicioTabla").value;
       const orden = document.getElementById("ordenTabla").value;
       const busqueda = document.getElementById("busquedaTabla").value.toLowerCase().trim();
 
       let filtrados = obtenerPacientesPorRegional().filter(p => {
         const matchPestana = pestanaActiva === "TODAS" || p.cuadro === pestanaActiva;
         const matchIps = filtroIps === "TODAS" || p.ipsNombre === filtroIps;
-        const matchPiso = filtroPiso === "TODOS" || p.piso === filtroPiso;
+        const matchEnt = filtroEnt === "TODAS" || p.entidad === filtroEnt;
+        const matchServ = filtroServ === "TODOS" || p.servicio === filtroServ;
         const matchBusq = !busqueda ||
           p.paciente.toLowerCase().includes(busqueda) ||
           p.identificacion.toLowerCase().includes(busqueda) ||
+          p.entidad.toLowerCase().includes(busqueda) ||
+          p.servicio.toLowerCase().includes(busqueda) ||
           p.cie10.toLowerCase().includes(busqueda) ||
           p.diagnostico.toLowerCase().includes(busqueda) ||
           p.cama.toLowerCase().includes(busqueda) ||
-          p.piso.toLowerCase().includes(busqueda) ||
           p.cuadro.toLowerCase().includes(busqueda);
-        return matchPestana && matchIps && matchPiso && matchBusq;
+        return matchPestana && matchIps && matchEnt && matchServ && matchBusq;
       });
 
       filtrados.sort((a, b) => {
@@ -1200,10 +1254,10 @@
               <div style="font-weight:700;color:#0f172a;">${p.ipsNombre}</div>
               <div style="font-size:11px;color:#64748b;">${p.regional} · ${p.ciudad}</div>
             </td>
-            <td style="font-family:monospace;">${p.identificacion}</td>
+            <td style="font-family:monospace;white-space:nowrap;">${p.identificacion}</td>
             <td style="font-weight:600;color:#0f172a;">${p.paciente}</td>
-            <td>${p.servicio}</td>
-            <td>${p.piso}</td>
+            <td style="max-width:220px;font-size:11px;color:#334155;">${p.entidad}</td>
+            <td style="font-weight:500;color:#1e293b;">${p.servicio}</td>
             <td style="font-weight:600;">${p.cama}</td>
             <td style="text-align:center;"><span class="badge-estancia ${estCss}">${p.diasEstancia} d</span></td>
             <td style="max-width:340px;">
@@ -1237,8 +1291,8 @@
         "IPS": p.ipsNombre,
         "IDENTIFICACIÓN": p.identificacion,
         "PACIENTE": p.paciente,
+        "ENTIDAD / EPS": p.entidad,
         "SERVICIO": p.servicio,
-        "PISO": p.piso,
         "UBICACIÓN / CAMA": p.cama,
         "DÍAS ESTANCIA": p.diasEstancia,
         "CIE-10": p.cie10,
