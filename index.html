@@ -95,6 +95,19 @@
     .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
     .panel-header h2 { font-size: 14px; font-weight: 700; color: #1e293b; }
     .panel-header p { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .filtro-puerta-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
     .input-control {
       font-size: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
       padding: 7px 12px; background-color: #ffffff; color: #0f172a; outline: none;
@@ -224,13 +237,13 @@
 
     .empty-state { padding: 56px 20px; text-align: center; }
     .empty-state h3 { font-size: 14px; font-weight: 700; color: #1e293b; }
-    .empty-state p { font-size: 12px; color: #64748b; max-width: 480px; margin: 6px auto 0 auto; }
+    .empty-state p { font-size: 12px; color: #64748b; max-width: 520px; margin: 6px auto 0 auto; }
 
     .toast {
       position: fixed; bottom: 20px; right: 20px; z-index: 999;
       background-color: #0f172a; color: #ffffff; font-size: 12px; font-weight: 500;
       padding: 12px 16px; border-radius: 8px; border: 1px solid #334155;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25); max-width: 440px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25); max-width: 460px;
     }
   </style>
 </head>
@@ -244,7 +257,7 @@
         <span class="badge-regional">Red Nacional · 6 Regionales</span>
       </div>
       <p class="subtitle">
-        Control Nacional de Estancia, Piso, Cama y Servicio · Clasificación Automática CIE-10 en 8 Cuadros de Urgencias
+        Puerta de Entrada Nacional (Urgencias, Observación, Transición y Pensionado) · Clasificación Automática CIE-10 en 8 Cuadros
       </p>
 
       <div class="actions-bar">
@@ -299,6 +312,9 @@
         <div>
           <h2>Carga de Censos por Institución Prestadora (IPS)</h2>
           <p>Haz clic o <strong>arrastra y suelta</strong> archivos (Excel, CSV, PDF o Word) directamente sobre la tarjeta de cualquier clínica u hospital.</p>
+          <div class="filtro-puerta-banner">
+            🔒 Filtro Activo de Puerta de Entrada: Solo extrae pacientes ubicados/clasificados en <strong>Urgencias</strong>, <strong>Observación</strong>, <strong>Transición</strong> o <strong>Pensionado</strong>.
+          </div>
         </div>
         <input type="text" id="buscarIpsInput" oninput="renderizarTarjetasIPS()" placeholder="Filtrar IPS por nombre o ciudad..." class="input-control" style="width:260px;" />
       </div>
@@ -353,7 +369,7 @@
               <th>Identificación</th>
               <th>Paciente</th>
               <th>Entidad / EPS</th>
-              <th>Servicio</th>
+              <th>Servicio / Ámbito</th>
               <th>Ubicación / Cama</th>
               <th style="text-align:center;">Días Estancia</th>
               <th>CIE-10 & Diagnóstico</th>
@@ -365,9 +381,9 @@
       </div>
 
       <div id="estadoVacio" class="empty-state">
-        <h3>No hay pacientes para los filtros seleccionados</h3>
+        <h3>No hay pacientes de Urgencias para los filtros seleccionados</h3>
         <p>
-          Sube o arrastra archivos de censo (Excel, CSV, PDF o Word) en las instituciones de la regional activa o haz clic en <strong>Cargar Demo</strong> para visualizar pacientes clasificados automáticamente por CIE-10 en las 8 pestañas de urgencias.
+          Sube o arrastra archivos de censo (Excel, CSV, PDF o Word) en las instituciones de la regional activa. El sistema filtrará automáticamente solo <strong>Urgencias, Observación, Transición y Pensionado</strong> y los clasificará en las 8 pestañas por CIE-10.
         </p>
       </div>
     </section>
@@ -620,6 +636,31 @@
       { id: "ips-216", ciudad: "RIONEGRO", regional: "MEDELLIN", nombre: "SOCIEDAD MEDICA DE RIONEGRO S A" }
     ];
 
+    // =========================================================================
+    // FILTRO ESTRICTO DE PUERTA DE ENTRADA:
+    // SOLO PERMITE: URGENCIAS, OBSERVACIÓN, TRANSICIÓN O PENSIONADO
+    // =========================================================================
+    function esPacienteDeUrgenciasOPuertaEntrada(servicioRaw, camaRaw = "", pisoRaw = "") {
+      const texto = `${servicioRaw || ""} ${camaRaw || ""} ${pisoRaw || ""}`
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+
+      // Palabras clave permitidas explícitamente
+      const permitidos = [
+        "URGENCIA",
+        "EMERGENCIA",
+        "OBSERVACION",
+        "TRANSICION",
+        "PENSIONADO",
+        "TRIAGE",
+        "REANIMACION"
+      ];
+
+      return permitidos.some(kw => texto.includes(kw));
+    }
+
     // 3. CLASIFICADOR AUTOMÁTICO POR CIE-10 + SERVICIO + DIAGNÓSTICO
     function clasificarPorCIE10(codigoRaw, diagnosticoRaw = "", servicioRaw = "") {
       const cie = (codigoRaw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
@@ -678,38 +719,41 @@
 
       const ips = CATALOGO_IPS.find(i => i.id === ipsId);
       let nuevosPacientes = [];
+      let totalDescartados = 0;
       mostrarToast(`⏳ Leyendo ${files.length} archivo(s) para ${ips.nombre}...`);
 
       for (const file of files) {
         const ext = file.name.split('.').pop().toLowerCase();
         try {
+          let filas = [];
           if (ext === 'csv') {
-            const filas = await leerCSVNativo(file);
-            nuevosPacientes.push(...normalizarFilasEstructuradas(filas, ips, file.name));
+            filas = await leerCSVNativo(file);
           } else if (ext === 'xlsx' || ext === 'xls') {
             if (typeof XLSX === 'undefined') {
               mostrarToast("⚠️ La librería de Excel (XLSX) fue bloqueada por tu red. Guarda el archivo como CSV (.csv) e inténtalo de nuevo.");
               return;
             }
-            const filas = await leerExcelInteligente(file);
-            nuevosPacientes.push(...normalizarFilasEstructuradas(filas, ips, file.name));
+            filas = await leerExcelInteligente(file);
           } else if (ext === 'docx' || ext === 'doc') {
             if (typeof mammoth === 'undefined') {
               mostrarToast("⚠️ La librería de Word fue bloqueada por tu red. Exporta el Word a PDF o CSV.");
               return;
             }
-            const filas = await leerWordDocx(file);
-            nuevosPacientes.push(...normalizarFilasEstructuradas(filas, ips, file.name));
+            filas = await leerWordDocx(file);
           } else if (ext === 'pdf') {
             if (typeof pdfjsLib === 'undefined') {
               mostrarToast("⚠️ La librería de PDF fue bloqueada por tu red.");
               return;
             }
-            const filas = await leerPDF(file);
-            nuevosPacientes.push(...normalizarFilasEstructuradas(filas, ips, file.name));
+            filas = await leerPDF(file);
           } else {
             mostrarToast(`⚠️ Formato no soportado: .${ext}`);
+            continue;
           }
+
+          const res = normalizarFilasEstructuradas(filas, ips, file.name);
+          nuevosPacientes.push(...res.aceptados);
+          totalDescartados += res.descartados;
         } catch (err) {
           console.error(err);
           mostrarToast(`❌ Error leyendo ${file.name}: ${err.message}`);
@@ -719,9 +763,10 @@
       if (nuevosPacientes.length > 0) {
         pacientes.push(...nuevosPacientes);
         actualizarTodo();
-        mostrarToast(`✅ ${nuevosPacientes.length} paciente(s) cargados y clasificados en ${ips.nombre}`);
+        const notaDescarte = totalDescartados > 0 ? ` (${totalDescartados} de hospitalización/otros servicios omitidos)` : "";
+        mostrarToast(`✅ ${nuevosPacientes.length} paciente(s) de Urgencias/Obs/Transición/Pensionado cargados en ${ips.nombre}${notaDescarte}`);
       } else {
-        mostrarToast(`⚠️ Se abrió ${files[0].name}, pero no se detectaron filas con datos de pacientes/CIE-10.`);
+        mostrarToast(`⚠️ No se encontraron pacientes clasificados en Urgencias, Observación, Transición o Pensionado en ${files[0].name} (${totalDescartados} registros de otros servicios omitidos).`);
       }
     }
 
@@ -776,16 +821,14 @@
       });
     }
 
-    // DETECTA ENCABEZADOS REALES Y HEREDA SUB-ENCABEZADOS DE SERVICIO (FORMATO FCV / HIC / SAHI)
     function convertirMatrizAObjetos(matrix) {
       let headerRowIdx = -1;
       const palabrasClave = [
         "ATENCION", "PACIENTE", "NOMBRE", "DOCUMENTO", "IDENTIFICACION",
         "CEDULA", "CAMA", "ESTANCIA", "DIAS", "ENTIDAD", "REGIMEN",
-        "CIE", "DIAGNOSTICO", "DX", "SERVICIO", "PISO"
+        "CIE", "DIAGNOSTICO", "DX", "SERVICIO", "PISO", "AMBITO"
       ];
 
-      // Buscar la fila que tenga al menos 3 encabezados reales (evita filas de fecha/logo)
       for (let i = 0; i < Math.min(matrix.length, 30); i++) {
         const rowStr = matrix[i]
           .map(c => String(c || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim())
@@ -817,10 +860,10 @@
         const primeraCelda = String(row[0] || "").trim();
         const textoFila = celdasNoVacias.join(" ");
 
-        // Detectar filas separadoras de grupo tipo: "Emergencia Y Trauma Hic General - Total Pacientes: 18"
+        // Detectar filas separadoras de bloque tipo: "Emergencia Y Trauma Hic General - Total Pacientes: 18"
         if (
           /total\s*pacientes\s*:/i.test(textoFila) ||
-          (celdasNoVacias.length <= 2 && primeraCelda.length > 8 && isNaN(Number(primeraCelda)))
+          (celdasNoVacias.length <= 2 && primeraCelda.length > 6 && isNaN(Number(primeraCelda)))
         ) {
           servicioGrupoActual = primeraCelda.split(/-\s*total\s*pacientes/i)[0].trim();
           continue;
@@ -831,7 +874,6 @@
           obj[h] = row[cIdx] !== undefined ? row[cIdx] : "";
         });
 
-        // Si el archivo no tiene columna SERVICIO pero sí tiene agrupador por bloque, asignarlo
         if (servicioGrupoActual && !Object.keys(obj).some(k => k.toUpperCase().includes("SERVICIO") && String(obj[k]).trim() !== "")) {
           obj["SERVICIO_GRUPO"] = servicioGrupoActual;
         }
@@ -887,8 +929,8 @@
             IDENTIFICACION: matchDoc ? matchDoc[1] : `REG-${idx + 1}`,
             PACIENTE: "PACIENTE IDENTIFICADO",
             ENTIDAD: "No especificada",
-            SERVICIO: "Urgencias",
-            PISO: "Piso 1",
+            SERVICIO: clean,
+            PISO: "",
             CAMA: "S/A",
             ESTANCIA: "1",
             CIE10: matchCIE ? matchCIE[1] : "",
@@ -900,7 +942,9 @@
     }
 
     function normalizarFilasEstructuradas(filas, ips, nombreArchivo) {
-      const resultado = [];
+      const aceptados = [];
+      let descartados = 0;
+
       filas.forEach((row, index) => {
         const norm = {};
         Object.keys(row).forEach(k => {
@@ -920,7 +964,6 @@
           return "";
         };
 
-        // Evitar confundir "Tipo Documento" (CC/TI) con "Documento" (número)
         const tipoDoc = getVal(["TIPO DOCUMENTO", "TIPO_DOC", "TIPODOC"]);
         const numDoc = getVal(["DOCUMENTO", "IDENTIFICACION", "CEDULA", "NUM_DOC", "NRO_DOC", "NRO DOC", "HISTORIA"], ["TIPO"]);
         const identificacion = numDoc ? (tipoDoc ? `${tipoDoc} ${numDoc}` : numDoc) : "";
@@ -929,9 +972,9 @@
         const entidad = getVal(["ENTIDAD", "EPS", "ASEGURADORA", "ADMINISTRADORA", "CONVENIO"]) || "No especificada";
         const cie10Raw = getVal(["CIE10", "CIE-10", "CIE", "COD_DX", "COD DX", "CODIGO_DX", "COD_DIAG"]);
         const diagnostico = getVal(["DIAGNOSTICO", "DESCRIPCION", "DX_PRINCIPAL", "DX", "ENFERMEDAD", "MOTIVO", "PATOLOGIA"]);
-        const servicio = getVal(["SERVICIO_GRUPO", "SERVICIO", "UNIDAD", "AREA", "SECCION", "ESPECIALIDAD"]) || "Urgencias";
-        const piso = getVal(["PISO", "TORRE", "PABELLON", "BLOQUE", "SEDE", "ALA"]) || "Piso 1";
-        const cama = getVal(["CAMA", "UBICACION", "CUBICULO", "BOX", "CAMILLA", "HABITACION", "HAB"]) || "Por asignar";
+        const servicio = getVal(["SERVICIO_GRUPO", "SERVICIO", "AMBITO", "UNIDAD", "AREA", "SECCION", "ESPECIALIDAD"]);
+        const piso = getVal(["PISO", "TORRE", "PABELLON", "BLOQUE", "SEDE", "ALA"]);
+        const cama = getVal(["CAMA", "UBICACION", "CUBICULO", "BOX", "CAMILLA", "HABITACION", "HAB"]);
         const estanciaStr = getVal(["NO. DIAS ESTANCIA", "DIAS ESTANCIA", "ESTANCIA", "DIAS", "PERMANENCIA", "HOSP"]);
 
         if (!identificacion && !paciente && !cie10Raw && !diagnostico) return;
@@ -943,6 +986,14 @@
           pUpper.includes("FECHA DE GENERACION")
         ) return;
 
+        // =====================================================================
+        // FILTRO OBLIGATORIO: SOLO URGENCIAS, OBSERVACIÓN, TRANSICIÓN, PENSIONADO
+        // =====================================================================
+        if (!esPacienteDeUrgenciasOPuertaEntrada(servicio, cama, piso)) {
+          descartados++;
+          return;
+        }
+
         let cieLimpio = cie10Raw.toUpperCase().trim();
         if (!cieLimpio && diagnostico) {
           const m = diagnostico.toUpperCase().match(/\b([A-TV-Z][0-9]{2}[0-9A-Z]?)\b/);
@@ -952,10 +1003,11 @@
           if (m) cieLimpio = m[1];
         }
 
+        const servicioFinal = servicio || "Urgencias";
         const diasEstancia = estanciaStr !== "" ? (parseInt(estanciaStr.replace(/[^\d]/g, ""), 10) || 0) : 1;
-        const cuadroAsignado = clasificarPorCIE10(cieLimpio, diagnostico, servicio);
+        const cuadroAsignado = clasificarPorCIE10(cieLimpio, diagnostico, servicioFinal);
 
-        resultado.push({
+        aceptados.push({
           uid: `${ips.id}-${Date.now()}-${index}`,
           cuadro: cuadroAsignado,
           regional: ips.regional,
@@ -965,16 +1017,17 @@
           identificacion: identificacion || `SIN-ID-${index + 1}`,
           paciente: paciente || "PACIENTE SIN NOMBRE",
           entidad,
-          servicio,
-          piso,
-          cama,
+          servicio: servicioFinal,
+          piso: piso || "Urgencias",
+          cama: cama || "Por asignar",
           diasEstancia,
           cie10: cieLimpio || "S/C",
-          diagnostico: diagnostico || `Servicio: ${servicio} (Sin columna de diagnóstico CIE-10 en el reporte)`,
+          diagnostico: diagnostico || `Servicio: ${servicioFinal} (Sin columna CIE-10 en el reporte)`,
           origen: nombreArchivo
         });
       });
-      return resultado;
+
+      return { aceptados, descartados };
     }
 
     async function cargarMaestroCIE10(event) {
@@ -1019,14 +1072,14 @@
     function cargarDemo() {
       const ipsBga = CATALOGO_IPS.filter(i => i.regional === "BUCARAMANGA");
       const demoData = [
-        { ips: ipsBga[30], id: "CC 1006458921", pac: "CARLOS ALBERTO MENDOZA", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Emergencia Y Trauma Hic General", piso: "Piso 1", cama: "U-102", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "RptCensoPacientesFCV.xlsx" },
-        { ips: ipsBga[23], id: "CC 31456789", pac: "MARIA FERNANDA GOMEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PAC-PREMIUM", serv: "Urgencias Cardiología FCV", piso: "Piso 1", cama: "REA-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "RptCensoPacientesFCV.xlsx" },
-        { ips: ipsBga[15], id: "CC 1113654987", pac: "JUAN SEBASTIAN ORTIZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Urgencias Cirugía", piso: "Piso 2", cama: "OBS-204", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_Comuneros.pdf" },
-        { ips: ipsBga[11], id: "CC 66890123", pac: "LAURA VALENTINA RIOS", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Obstétricas", piso: "Piso 3", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanLuis.docx" },
-        { ips: ipsBga[9], id: "CC 14890234", pac: "HECTOR FABIO CAICEDO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Medicina Interna", piso: "Piso 2", cama: "MED-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Chicamocha.xlsx" },
-        { ips: ipsBga[22], id: "CC 1061789456", pac: "ANDRES FELIPE MUÑOZ", ent: "COMPAÑIA MUNDIAL DE SEGUROS S.A. - ACCIDENTES DE TRANSITO", serv: "Emergencia Y Trauma Hic General", piso: "Piso 1", cama: "NCX-03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_MedicalDuarte.xlsx" },
-        { ips: ipsBga[13], id: "CC 1144098765", pac: "DIANA CAROLINA VELEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Urgencias Salud Mental", piso: "Piso 4", cama: "PSI-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_SanCamilo.csv" },
-        { ips: ipsBga[30], id: "CC 98345120", pac: "JORGE ENRIQUE DELGADO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Emergencia Y Trauma Hic General", piso: "Piso 1", cama: "GEN-14", dias: 1, cie: "R51X", diag: "CEFALEA INESPECIFICA EN ESTUDIO", origen: "RptCensoPacientesFCV.xlsx" }
+        { ips: ipsBga[30], id: "CC 1006458921", pac: "CARLOS ALBERTO MENDOZA", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Adultos", piso: "Urgencias", cama: "U-102", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "RptCensoPacientesFCV.xlsx" },
+        { ips: ipsBga[23], id: "CC 31456789", pac: "MARIA FERNANDA GOMEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PAC-PREMIUM", serv: "Observación Cardiología", piso: "Observación", cama: "OBS-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "RptCensoPacientesFCV.xlsx" },
+        { ips: ipsBga[15], id: "CC 1113654987", pac: "JUAN SEBASTIAN ORTIZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Observación Urgencias", piso: "Observación", cama: "OBS-204", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_Comuneros.pdf" },
+        { ips: ipsBga[11], id: "CC 66890123", pac: "LAURA VALENTINA RIOS", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Obstétricas", piso: "Urgencias", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanLuis.docx" },
+        { ips: ipsBga[9], id: "CC 14890234", pac: "HECTOR FABIO CAICEDO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Transición Urgencias", piso: "Transición", cama: "TRN-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Chicamocha.xlsx" },
+        { ips: ipsBga[22], id: "CC 1061789456", pac: "ANDRES FELIPE MUÑOZ", ent: "COMPAÑIA MUNDIAL DE SEGUROS S.A. - ACCIDENTES DE TRANSITO", serv: "Emergencia Y Trauma Hic General", piso: "Urgencias", cama: "NCX-03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_MedicalDuarte.xlsx" },
+        { ips: ipsBga[13], id: "CC 1144098765", pac: "DIANA CAROLINA VELEZ", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - SUBSIDIADO", serv: "Pensionado Urgencias", piso: "Pensionado", cama: "PEN-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_SanCamilo.csv" },
+        { ips: ipsBga[30], id: "CC 98345120", pac: "JORGE ENRIQUE DELGADO", ent: "ENTIDAD PROMOTORA DE SALUD SANITAS SAS - PBS - CONTRIBUTIVO", serv: "Urgencias Triage II", piso: "Urgencias", cama: "GEN-14", dias: 1, cie: "R51X", diag: "CEFALEA INESPECIFICA EN ESTUDIO", origen: "RptCensoPacientesFCV.xlsx" }
       ];
 
       pacientes = demoData.map((d, idx) => ({
@@ -1049,7 +1102,7 @@
       }));
 
       actualizarTodo();
-      mostrarToast("✅ Datos de demostración cargados en las 8 pestañas");
+      mostrarToast("✅ Datos demo cargados (solo Urgencias, Observación, Transición y Pensionado)");
     }
 
     function limpiarTodo() {
@@ -1257,7 +1310,7 @@
             <td style="font-family:monospace;white-space:nowrap;">${p.identificacion}</td>
             <td style="font-weight:600;color:#0f172a;">${p.paciente}</td>
             <td style="max-width:220px;font-size:11px;color:#334155;">${p.entidad}</td>
-            <td style="font-weight:500;color:#1e293b;">${p.servicio}</td>
+            <td style="font-weight:600;color:#1e293b;">${p.servicio}</td>
             <td style="font-weight:600;">${p.cama}</td>
             <td style="text-align:center;"><span class="badge-estancia ${estCss}">${p.diasEstancia} d</span></td>
             <td style="max-width:340px;">
@@ -1292,7 +1345,7 @@
         "IDENTIFICACIÓN": p.identificacion,
         "PACIENTE": p.paciente,
         "ENTIDAD / EPS": p.entidad,
-        "SERVICIO": p.servicio,
+        "SERVICIO / ÁMBITO": p.servicio,
         "UBICACIÓN / CAMA": p.cama,
         "DÍAS ESTANCIA": p.diasEstancia,
         "CIE-10": p.cie10,
@@ -1329,7 +1382,7 @@
       document.getElementById("toastMsg").textContent = mensaje;
       toast.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 5500);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 6000);
     }
 
     window.addEventListener("DOMContentLoaded", actualizarTodo);
