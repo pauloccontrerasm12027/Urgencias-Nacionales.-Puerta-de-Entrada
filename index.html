@@ -109,17 +109,22 @@
     .ips-card {
       border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;
       background-color: #ffffff; display: flex; flex-direction: column; justify-content: space-between;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
     }
     .ips-card:hover { border-color: #93c5fd; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08); }
+    .ips-card.drag-over {
+      border: 2px dashed #2563eb !important;
+      background-color: #eff6ff !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+    }
     .ips-tags { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
-    .tag-group { display: flex; align-items: center; gap: 6px; }
+    .tag-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tag-city { font-size: 10px; font-weight: 700; text-transform: uppercase; background-color: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 4px; }
     .tag-reg { font-size: 10px; font-weight: 600; background-color: #eff6ff; color: #2563eb; padding: 2px 7px; border-radius: 4px; }
-    .tag-count { font-size: 11px; font-weight: 700; background-color: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 999px; }
-    .ips-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 12px; line-height: 1.35; }
+    .tag-count { font-size: 11px; font-weight: 700; background-color: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .ips-title { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 12px; line-height: 1.35; }
 
-    /* BOTÓN DE SUBIDA CON INPUT DIRECTO SUPERPUESTO (100% COMPATIBLE CON WINDOWS/CHROME) */
+    /* BOTÓN DE SUBIDA CON INPUT DIRECTO SUPERPUESTO */
     .upload-wrapper {
       position: relative;
       display: block;
@@ -226,7 +231,7 @@
       position: fixed; bottom: 20px; right: 20px; z-index: 999;
       background-color: #0f172a; color: #ffffff; font-size: 12px; font-weight: 500;
       padding: 12px 16px; border-radius: 8px; border: 1px solid #334155;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25); max-width: 420px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25); max-width: 440px;
     }
   </style>
 </head>
@@ -250,7 +255,7 @@
         </span>
 
         <button onclick="filtrarPorRegional('TODAS')" class="btn btn-indigo">
-          🏥 Red IPS ( 225 )
+          🏥 Red IPS ( <span id="badgeTotalRed">216</span> )
         </button>
 
         <div class="btn btn-blue">
@@ -274,13 +279,13 @@
         <div class="regional-selector-box">
           <label for="selectRegional">Regional:</label>
           <select id="selectRegional" onchange="filtrarPorRegional(this.value)" class="select-dark">
-            <option value="TODAS">Todas las Regionales</option>
-            <option value="Cali" selected>Regional Cali / Suroccidente</option>
-            <option value="Bogotá">Regional Bogotá / Centro</option>
-            <option value="Medellín">Regional Medellín / Antioquia</option>
-            <option value="Barranquilla">Regional Barranquilla / Caribe</option>
-            <option value="Bucaramanga">Regional Bucaramanga / Oriente</option>
-            <option value="Eje Cafetero">Regional Eje Cafetero</option>
+            <option value="TODAS">Todas las Regionales (216 IPS)</option>
+            <option value="BARRANQUILLA">Regional BARRANQUILLA (41)</option>
+            <option value="BOGOTA">Regional BOGOTA (48)</option>
+            <option value="BUCARAMANGA">Regional BUCARAMANGA (35)</option>
+            <option value="CALI" selected>Regional CALI (26)</option>
+            <option value="CENTRO ORIENTE">Regional CENTRO ORIENTE (41)</option>
+            <option value="MEDELLIN">Regional MEDELLIN (25)</option>
           </select>
         </div>
       </div>
@@ -294,9 +299,9 @@
       <div class="panel-header">
         <div>
           <h2>Carga de Censos por Institución Prestadora (IPS)</h2>
-          <p>Haz clic en cualquier botón de clínica/hospital para seleccionar uno o varios archivos (Excel, CSV, PDF o Word).</p>
+          <p>Haz clic o <strong>arrastra y suelta</strong> archivos (Excel, CSV, PDF o Word) directamente sobre la tarjeta de cualquier clínica u hospital.</p>
         </div>
-        <input type="text" id="buscarIpsInput" oninput="renderizarTarjetasIPS()" placeholder="Filtrar IPS por nombre o ciudad..." class="input-control" style="width:240px;" />
+        <input type="text" id="buscarIpsInput" oninput="renderizarTarjetasIPS()" placeholder="Filtrar IPS por nombre o ciudad..." class="input-control" style="width:260px;" />
       </div>
 
       <div id="gridIps" class="ips-grid"></div>
@@ -314,7 +319,7 @@
       <div id="contenedorPestanas" class="tabs-bar"></div>
 
       <div class="filters-bar">
-        <select id="filtroIpsTabla" onchange="renderizarTabla()" class="input-control" style="min-width:180px;">
+        <select id="filtroIpsTabla" onchange="renderizarTabla()" class="input-control" style="min-width:200px;">
           <option value="TODAS">Todas las IPS</option>
         </select>
 
@@ -359,7 +364,7 @@
       <div id="estadoVacio" class="empty-state">
         <h3>No hay pacientes para los filtros seleccionados</h3>
         <p>
-          Sube archivos de censo (Excel, CSV, PDF o Word) en las instituciones de la regional activa o haz clic en <strong>Cargar Demo</strong> para visualizar pacientes clasificados automáticamente por CIE-10 en las 8 pestañas de urgencias.
+          Sube o arrastra archivos de censo (Excel, CSV, PDF o Word) en las instituciones de la regional activa o haz clic en <strong>Cargar Demo</strong> para visualizar pacientes clasificados automáticamente por CIE-10 en las 8 pestañas de urgencias.
         </p>
       </div>
     </section>
@@ -371,6 +376,11 @@
   </div>
 
   <script>
+    // Evitar que el navegador abra/descargue archivos al arrastrarlos fuera de una tarjeta
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    // 1. LAS 8 PESTAÑAS REQUERIDAS (SIN HOSP. INFECCIONES NI HOSP. QUIRÚRGICAS)
     const CUADROS_URGENCIAS = [
       { id: "Urgencias Generales", label: "Urgencias Generales", css: "c-generales" },
       { id: "Urgencias Infecciones", label: "Urgencias Infecciones", css: "c-infecciones" },
@@ -383,55 +393,232 @@
     ];
 
     let pestanaActiva = "TODAS";
-    let regionalActiva = "Cali";
+    let regionalActiva = "CALI";
     let mostrarTodasIps = false;
     let pacientes = [];
     let maestroCIE10 = {};
 
+    // 2. CATÁLOGO OFICIAL EXTRAÍDO DE HOJA CENSO (COLUMNA N = INSTITUCION, CU = REGIONAL, CW = CIUDAD)
     const CATALOGO_IPS = [
-      { id: "ips-1", ciudad: "PALMIRA", regional: "Cali", nombre: "Clínica Palma Real Palmira" },
-      { id: "ips-2", ciudad: "PALMIRA", regional: "Cali", nombre: "Hospital Raúl Orejuela Bueno" },
-      { id: "ips-3", ciudad: "TULUÁ", regional: "Cali", nombre: "Clínica San Francisco Tuluá" },
-      { id: "ips-4", ciudad: "TULUÁ", regional: "Cali", nombre: "Hospital Tomás Uribe Uribe" },
-      { id: "ips-5", ciudad: "BUGA", regional: "Cali", nombre: "Hospital San José de Buga" },
-      { id: "ips-6", ciudad: "ARMENIA", regional: "Cali", nombre: "Clínica Santa Sofía del Pacífico" },
-      { id: "ips-7", ciudad: "PEREIRA", regional: "Cali", nombre: "Hospital Luis Ablanque de la Plata" },
-      { id: "ips-8", ciudad: "POPAYÁN", regional: "Cali", nombre: "Hospital Universitario San José Popayán" },
-      { id: "ips-9", ciudad: "CALI", regional: "Cali", nombre: "Clínica La Estancia" },
-      { id: "ips-10", ciudad: "PALMIRA", regional: "Cali", nombre: "Hospital Universitario Departamental de Nariño" },
-      { id: "ips-11", ciudad: "PASTO", regional: "Cali", nombre: "Clínica Pabellón San Rafael Pasto" },
-      { id: "ips-12", ciudad: "PASTO", regional: "Cali", nombre: "Clínica Fátima Pasto" },
-      { id: "ips-13", ciudad: "CALI", regional: "Cali", nombre: "Fundación Valle del Lili" },
-      { id: "ips-14", ciudad: "CALI", regional: "Cali", nombre: "Centro Médico Imbanaco" },
-      { id: "ips-15", ciudad: "CALI", regional: "Cali", nombre: "Hospital Universitario del Valle" },
-      { id: "ips-16", ciudad: "CALI", regional: "Cali", nombre: "Clínica de Occidente Cali" },
-
-      { id: "ips-17", ciudad: "BOGOTÁ", regional: "Bogotá", nombre: "Hospital Universitario San Ignacio" },
-      { id: "ips-18", ciudad: "BOGOTÁ", regional: "Bogotá", nombre: "Fundación Santa Fe de Bogotá" },
-      { id: "ips-19", ciudad: "BOGOTÁ", regional: "Bogotá", nombre: "Clínica Reina Sofía" },
-      { id: "ips-20", ciudad: "BOGOTÁ", regional: "Bogotá", nombre: "Hospital Occidente de Kennedy" },
-
-      { id: "ips-21", ciudad: "MEDELLÍN", regional: "Medellín", nombre: "Hospital Pablo Tobón Uribe" },
-      { id: "ips-22", ciudad: "MEDELLÍN", regional: "Medellín", nombre: "Hospital Universitario San Vicente Fundación" },
-      { id: "ips-23", ciudad: "MEDELLÍN", regional: "Medellín", nombre: "Clínica Las Américas" },
-      { id: "ips-24", ciudad: "RIONEGRO", regional: "Medellín", nombre: "Hospital San Juan de Dios Rionegro" },
-
-      { id: "ips-25", ciudad: "BARRANQUILLA", regional: "Barranquilla", nombre: "Clínica Portoazul" },
-      { id: "ips-26", ciudad: "BARRANQUILLA", regional: "Barranquilla", nombre: "Hospital Universidad del Norte" },
-      { id: "ips-27", ciudad: "CARTAGENA", regional: "Barranquilla", nombre: "Hospital Universitario del Caribe" },
-      { id: "ips-28", ciudad: "SANTA MARTA", regional: "Barranquilla", nombre: "Clínica Mar Caribe" },
-
-      { id: "ips-29", ciudad: "BUCARAMANGA", regional: "Bucaramanga", nombre: "Hospital Universitario de Santander" },
-      { id: "ips-30", ciudad: "FLORIDABLANCA", regional: "Bucaramanga", nombre: "Fundación Cardiovascular de Colombia (FCV)" },
-      { id: "ips-31", ciudad: "PIEDECUESTA", regional: "Bucaramanga", nombre: "Hospital Internacional de Colombia (HIC)" },
-      { id: "ips-32", ciudad: "CÚCUTA", regional: "Bucaramanga", nombre: "Hospital Universitario Erasmo Meoz" },
-
-      { id: "ips-33", ciudad: "MANIZALES", regional: "Eje Cafetero", nombre: "SES Hospital Universitario de Caldas" },
-      { id: "ips-34", ciudad: "PEREIRA", regional: "Eje Cafetero", nombre: "Hospital Universitario San Jorge Pereira" },
-      { id: "ips-35", ciudad: "ARMENIA", regional: "Eje Cafetero", nombre: "Hospital Departamental Universitario San Juan de Dios" },
-      { id: "ips-36", ciudad: "IBAGUÉ", regional: "Eje Cafetero", nombre: "Hospital Federico Lleras Acosta" }
+      { id: "ips-1", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "CENTRO TERAPEUTICO RE ENCONTRARSE SAS" },
+      { id: "ips-2", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "CLINICA EL CARMEN" },
+      { id: "ips-3", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "CLINICA IBEROAMERICA" },
+      { id: "ips-4", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "CLINICA LA ASUNCION" },
+      { id: "ips-5", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "INSTITUTO DE TRANSPLANTE DE MEDULA OSEA DE LA COS" },
+      { id: "ips-6", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "MIRED BARRANQUILLA HOSPITAL GENERAL DE BARRANQUILLA" },
+      { id: "ips-7", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "OINSAMED SAS" },
+      { id: "ips-8", ciudad: "BARRANQUILLA", regional: "BARRANQUILLA", nombre: "ORGANIZACION CLINICA GENERAL DEL NORTE S A" },
+      { id: "ips-9", ciudad: "CARTAGENA", regional: "BARRANQUILLA", nombre: "CENTRO HOSPITALARIO SERENA DEL MAR SA" },
+      { id: "ips-10", ciudad: "CARTAGENA", regional: "BARRANQUILLA", nombre: "CLINICA BLAS DE LEZO S A" },
+      { id: "ips-11", ciudad: "CARTAGENA", regional: "BARRANQUILLA", nombre: "CLINICA LA ERMITA DE CARTAGENA S.A.S." },
+      { id: "ips-12", ciudad: "CARTAGENA", regional: "BARRANQUILLA", nombre: "CONGREGACIÓN DE HERMANAS FRANCISCANAS MISIONERAS DE MARIA AUXILIADORA, PROVINCIA MARÍA AUXILIADORA" },
+      { id: "ips-13", ciudad: "CARTAGENA", regional: "BARRANQUILLA", nombre: "FUNDACION UNIDAD DE CUIDADOS INTENSIVOS DOÑA PILAR" },
+      { id: "ips-14", ciudad: "CARTAGENA", regional: "BARRANQUILLA", nombre: "HOSPITAL INFANTIL NAPOLEON FRANCO PAREJA" },
+      { id: "ips-15", ciudad: "MONTELIBANO", regional: "BARRANQUILLA", nombre: "CLINICA REGIONAL DEL SAN JORGE I P S S A" },
+      { id: "ips-16", ciudad: "MONTERIA", regional: "BARRANQUILLA", nombre: "ASOCIACION NIÑOS DE PAPEL - COLOMBIA - MONTERIA" },
+      { id: "ips-17", ciudad: "MONTERIA", regional: "BARRANQUILLA", nombre: "CLINICA MONTERIA S A" },
+      { id: "ips-18", ciudad: "MONTERIA", regional: "BARRANQUILLA", nombre: "FUNDACION AMIGOS DE LA SALUD" },
+      { id: "ips-19", ciudad: "MONTERIA", regional: "BARRANQUILLA", nombre: "FUNDACION LA MANO DE DIOS" },
+      { id: "ips-20", ciudad: "MONTERIA", regional: "BARRANQUILLA", nombre: "ONCOMEDICA S A" },
+      { id: "ips-21", ciudad: "PUERTO COLOMBIA", regional: "BARRANQUILLA", nombre: "CLINICA PORTOAZUL SA" },
+      { id: "ips-22", ciudad: "RIOHACHA", regional: "BARRANQUILLA", nombre: "CENTRO DIAG DE ESPECIALISTAS LTDA  CEDES LTDA" },
+      { id: "ips-23", ciudad: "RIOHACHA", regional: "BARRANQUILLA", nombre: "CLINICA DE SALUD MENTAL MEDICAR" },
+      { id: "ips-24", ciudad: "SAN JUAN DEL CESAR", regional: "BARRANQUILLA", nombre: "CLINICA SOMEDA LTDA" },
+      { id: "ips-25", ciudad: "SANTA MARTA", regional: "BARRANQUILLA", nombre: "CENTROS HOSPITALARIOS DEL CARIBE" },
+      { id: "ips-26", ciudad: "SANTA MARTA", regional: "BARRANQUILLA", nombre: "CLINICA AVIDANTI SANTA MARTA" },
+      { id: "ips-27", ciudad: "SANTA MARTA", regional: "BARRANQUILLA", nombre: "CLINICA LA ERMITA SEDE 2 - SANTA MARTA" },
+      { id: "ips-28", ciudad: "SANTA MARTA", regional: "BARRANQUILLA", nombre: "CLINICA MAR CARIBE  COLSALUD S A" },
+      { id: "ips-29", ciudad: "SANTA MARTA", regional: "BARRANQUILLA", nombre: "HOSPITAL UNIVERSITARIO JULIO MENDEZ BARRENECHE" },
+      { id: "ips-30", ciudad: "SANTA MARTA", regional: "BARRANQUILLA", nombre: "INSTITUTO NEUROPSIQUIATRICO INSECAR LTDA" },
+      { id: "ips-31", ciudad: "SANTA MARTA", regional: "BARRANQUILLA", nombre: "UNIDAD DE ATENCION INTEGRAL SEMBRANDO ESPERANZA SA" },
+      { id: "ips-32", ciudad: "SINCELEJO", regional: "BARRANQUILLA", nombre: "CLINICA ESPECIALIZADA LA CONCEPCION S A S" },
+      { id: "ips-33", ciudad: "SINCELEJO", regional: "BARRANQUILLA", nombre: "CLINICA LAS PEÑITAS LTDA" },
+      { id: "ips-34", ciudad: "SINCELEJO", regional: "BARRANQUILLA", nombre: "INSTITUTO DE CANCEROLOGIA DE SUCRE LTDA" },
+      { id: "ips-35", ciudad: "SINCELEJO", regional: "BARRANQUILLA", nombre: "MANANTIALES SAS" },
+      { id: "ips-36", ciudad: "VALLEDUPAR", regional: "BARRANQUILLA", nombre: "CLINICA DEL CESAR LTDA" },
+      { id: "ips-37", ciudad: "VALLEDUPAR", regional: "BARRANQUILLA", nombre: "CLINICA MEDICOS SA" },
+      { id: "ips-38", ciudad: "VALLEDUPAR", regional: "BARRANQUILLA", nombre: "CLINICA MEDICOS SEDE ALTA COMPLEJIDAD DEL CARIBE" },
+      { id: "ips-39", ciudad: "VALLEDUPAR", regional: "BARRANQUILLA", nombre: "INSTITUTO CARDIOVASCULAR DEL CESAR SA" },
+      { id: "ips-40", ciudad: "VALLEDUPAR", regional: "BARRANQUILLA", nombre: "SION SOCIEDAD UNIDAD INTEGRAL DE SALUD MENTAL SAS" },
+      { id: "ips-41", ciudad: "VALLEDUPAR", regional: "BARRANQUILLA", nombre: "UNIDAD PEDIÁTRICA SIMÓN BOLÍVAR IPS SAS" },
+      { id: "ips-42", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "ASOCIACION DE AMIGOS CONTRA EL CANCER PROSEGUIR" },
+      { id: "ips-43", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CENTRO DE ATENCION EN SALUD CAFAM CLINICA CALLE 93" },
+      { id: "ips-44", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CENTRO DE ATENCION EN SALUD CAFAM CLINICA SANTA BARBARA" },
+      { id: "ips-45", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CENTRO DE ATENCIÓN EN SALUD CAFAM CLÍNICA CALLE 51" },
+      { id: "ips-46", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA CAMPO ABIERTO OSI SAS" },
+      { id: "ips-47", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA COLSUBSIDIO CALLE 100" },
+      { id: "ips-48", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA COLSUBSIDIO CIUDAD ROMA" },
+      { id: "ips-49", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA DE MARLY S A" },
+      { id: "ips-50", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA DEL OCCIDENTE LTDA" },
+      { id: "ips-51", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA INFANTIL COLSUBSIDIO" },
+      { id: "ips-52", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA INFANTIL SANTA MARIA DEL LAGO" },
+      { id: "ips-53", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA JUAN N CORPAS LTDA" },
+      { id: "ips-54", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA NUESTRA SEÑORA DE LA PAZ" },
+      { id: "ips-55", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA NUEVA EL LAGO S.A.S." },
+      { id: "ips-56", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA PALERMO" },
+      { id: "ips-57", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA PEDIATRICA" },
+      { id: "ips-58", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA REINA SOFIA" },
+      { id: "ips-59", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA SANTA MONICA DE BOGOTA SAS" },
+      { id: "ips-60", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA SHAIO" },
+      { id: "ips-61", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CLINICA UNIVERSITARIA COLOMBIA" },
+      { id: "ips-62", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "COLSUBSIDIO CLINICA 94" },
+      { id: "ips-63", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "COM HNAS HOSP SCJ  CLINICA LA INMACULADA" },
+      { id: "ips-64", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "CORPORACION SALUD UN" },
+      { id: "ips-65", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "EMMANUEL INSTITUTO DE REHABILITACION Y HABILITACION INFANTIL SAS (BOGOTA)" },
+      { id: "ips-66", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "FUNDACION CARDIO INFANTIL" },
+      { id: "ips-67", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "FUNDACION CTIC" },
+      { id: "ips-68", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "FUNDACION HOSPITAL DE LA MISERICORDIA" },
+      { id: "ips-69", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "FUNDACION HOSPITAL SAN CARLOS" },
+      { id: "ips-70", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "FUNDACION SANTA FE DE BOGOTA" },
+      { id: "ips-71", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "HEALTH & LIFE IPS SAS" },
+      { id: "ips-72", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "HEALTH & LIFE IPS SEDE TOBERIN" },
+      { id: "ips-73", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "HOSPITAL UNIVERSITARIO BARRIOS UNIDOS" },
+      { id: "ips-74", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "HOSPITAL UNIVERSITARIO CLINICA SAN RAFAEL" },
+      { id: "ips-75", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "HOSPITAL UNIVERSITARIO MAYOR MEDERI" },
+      { id: "ips-76", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "INSTITUTO DE ORTOPEDIA INFANTIL ROOSEVELT" },
+      { id: "ips-77", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "INSTITUTONACIONAL DE CANCEROLOGIA" },
+      { id: "ips-78", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "NATIONAL CLINICS CENTENARIO SAS" },
+      { id: "ips-79", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "REDES MEDICAS SAS IPS" },
+      { id: "ips-80", ciudad: "BOGOTA D.C", regional: "BOGOTA", nombre: "SOCIEDAD DE CIRUGIA DE BOGOTAHOSPITAL SAN JOSE" },
+      { id: "ips-81", ciudad: "CHIA", regional: "BOGOTA", nombre: "CLINICA CHIA SA (CHIA)" },
+      { id: "ips-82", ciudad: "CHIA", regional: "BOGOTA", nombre: "CLINICA UNIVERSIDAD DE LA SABANA" },
+      { id: "ips-83", ciudad: "FACATATIVA", regional: "BOGOTA", nombre: "E S E  HOSPITALSAN RAFAEL DE FACATATIVA" },
+      { id: "ips-84", ciudad: "FACATATIVA", regional: "BOGOTA", nombre: "EMMANUEL INSTITUTO DE REHABILITACION Y HABILITACION INFANTIL SAS (FACATATIVA)" },
+      { id: "ips-85", ciudad: "FUSAGASUGA", regional: "BOGOTA", nombre: "HOSPITAL SAN RAFAEL FUSAGASUGA" },
+      { id: "ips-86", ciudad: "FUSAGASUGA", regional: "BOGOTA", nombre: "SMQ NUESTRA SEÑORA DE BELEN" },
+      { id: "ips-87", ciudad: "SOACHA", regional: "BOGOTA", nombre: "E S E  HOSP MARIO GAITAN YANGUAS" },
+      { id: "ips-88", ciudad: "SOACHA", regional: "BOGOTA", nombre: "HOSPITAL CARDIOVASCULAR DE CUNDINAMARCA SA" },
+      { id: "ips-89", ciudad: "ZIPAQUIRA", regional: "BOGOTA", nombre: "HOSPITAL UNIVERSITARIO DE LA SAMARITANA ZIPAQUIRA" },
+      { id: "ips-90", ciudad: "AGUACHICA", regional: "BUCARAMANGA", nombre: "CLINICA ALTA COMPLEJIDAD DE AGUACHICA SAS" },
+      { id: "ips-91", ciudad: "AGUACHICA", regional: "BUCARAMANGA", nombre: "CLINICA DE ESPECIALISTAS MARIA AUXILIADORA S.A.S." },
+      { id: "ips-92", ciudad: "AGUACHICA", regional: "BUCARAMANGA", nombre: "E S E  HOSPITAL JOSE DAVID PADILLA VILLAFAÑE" },
+      { id: "ips-93", ciudad: "AGUACHICA", regional: "BUCARAMANGA", nombre: "UNIDAD MENTAL SANATE IPS SAS" },
+      { id: "ips-94", ciudad: "ARAUCA", regional: "BUCARAMANGA", nombre: "E S E  HOSPITAL SANVICENTE DE ARAUCA" },
+      { id: "ips-95", ciudad: "ARAUCA", regional: "BUCARAMANGA", nombre: "SALUD MENTAL DE ARAUCA IPS SAS" },
+      { id: "ips-96", ciudad: "BARRANCABERMEJA", regional: "BUCARAMANGA", nombre: "E S E HOSPITAL REGIONAL DEL MAGDALENA MEDIO" },
+      { id: "ips-97", ciudad: "BARRANCABERMEJA", regional: "BUCARAMANGA", nombre: "HOSPITAL PSIQUIATRICO SAN CAMILO" },
+      { id: "ips-98", ciudad: "BARRANCABERMEJA", regional: "BUCARAMANGA", nombre: "UNIDAD CLINICA LA MAGDALENA S A S" },
+      { id: "ips-99", ciudad: "BUCARAMANGA", regional: "BUCARAMANGA", nombre: "CLINICA CHICAMOCHA S A" },
+      { id: "ips-100", ciudad: "BUCARAMANGA", regional: "BUCARAMANGA", nombre: "CLINICA DE URGENCIAS BUCARAMANGA SAS" },
+      { id: "ips-101", ciudad: "BUCARAMANGA", regional: "BUCARAMANGA", nombre: "CLINICA MATERNO INF  SAN LUIS S A" },
+      { id: "ips-102", ciudad: "BUCARAMANGA", regional: "BUCARAMANGA", nombre: "CLINICA SAN PABLO SA" },
+      { id: "ips-103", ciudad: "BUCARAMANGA", regional: "BUCARAMANGA", nombre: "E S E HOSPITAL PSIQUIATRICO SAN CAMILO" },
+      { id: "ips-104", ciudad: "BUCARAMANGA", regional: "BUCARAMANGA", nombre: "INSTITUTODEL SISTEMA NERVIOSO DEL ORIENTE S A" },
+      { id: "ips-105", ciudad: "BUCARAMANGA", regional: "BUCARAMANGA", nombre: "LOS COMUNEROS HOS UNIVERSITARIO DE BUCARAMANGA S A" },
+      { id: "ips-106", ciudad: "CUCUTA", regional: "BUCARAMANGA", nombre: "CLINICA LOS ANDES LTDA" },
+      { id: "ips-107", ciudad: "CUCUTA", regional: "BUCARAMANGA", nombre: "CLINICA MEDICO QUIRURGICA S.A. SEDE 1" },
+      { id: "ips-108", ciudad: "CUCUTA", regional: "BUCARAMANGA", nombre: "CLINICASAN JOSE DE CUCUTA S A" },
+      { id: "ips-109", ciudad: "CUCUTA", regional: "BUCARAMANGA", nombre: "CLINICASANTA ANA S A" },
+      { id: "ips-110", ciudad: "CUCUTA", regional: "BUCARAMANGA", nombre: "E S E  HOSPITAL UNIVERSITARIO ERASMO MEOZ" },
+      { id: "ips-111", ciudad: "CUCUTA", regional: "BUCARAMANGA", nombre: "ESE HOSPITAL MENTAL RUDESINDO SOTO" },
+      { id: "ips-112", ciudad: "CUCUTA", regional: "BUCARAMANGA", nombre: "MEDICAL DUARTE ZF SAS" },
+      { id: "ips-113", ciudad: "FLORIDABLANCA", regional: "BUCARAMANGA", nombre: "FUNDACION CARDIOVASCULAR DE COLOMBIA (FLORIDABLANCA)" },
+      { id: "ips-114", ciudad: "MALAGA", regional: "BUCARAMANGA", nombre: "E S E  HOSPITAL REGIONAL DE GARCIA ROVIRA" },
+      { id: "ips-115", ciudad: "OCAÑA", regional: "BUCARAMANGA", nombre: "CENTRO DE ATENCION NEUROPSIQUIATRICO DE OCAÑA S.A.S." },
+      { id: "ips-116", ciudad: "OCAÑA", regional: "BUCARAMANGA", nombre: "CLINICA Y DROGUERIA NTRA SRA D TORCORAMA SAS" },
+      { id: "ips-117", ciudad: "OCAÑA", regional: "BUCARAMANGA", nombre: "E S E  HOSPITAL EMIRO QUINTERO CAÑIZARES" },
+      { id: "ips-118", ciudad: "PAMPLONA", regional: "BUCARAMANGA", nombre: "HOSPICLINIC IPS PAMPLONA" },
+      { id: "ips-119", ciudad: "PAMPLONA", regional: "BUCARAMANGA", nombre: "HOSPITAL SAN JUAN DE DIOS PAMPLONA" },
+      { id: "ips-120", ciudad: "PIEDECUESTA", regional: "BUCARAMANGA", nombre: "FUNDACION CARDIOVASCULAR DE COLOMBIA" },
+      { id: "ips-121", ciudad: "SAN GIL", regional: "BUCARAMANGA", nombre: "E S E  HOSPITAL REGIONAL SAN GIL" },
+      { id: "ips-122", ciudad: "SARAVENA", regional: "BUCARAMANGA", nombre: "HOSPITAL DE SARARE" },
+      { id: "ips-123", ciudad: "SOCORRO", regional: "BUCARAMANGA", nombre: "ESE HOSPITAL REGIONAL MANUELA BELTRAN" },
+      { id: "ips-124", ciudad: "VELEZ", regional: "BUCARAMANGA", nombre: "E S E  HOSPITAL REGIONAL DE VELEZ" },
+      { id: "ips-125", ciudad: "CALI", regional: "CALI", nombre: "CENTRO MEDICO IMBANACO DE CALI" },
+      { id: "ips-126", ciudad: "CALI", regional: "CALI", nombre: "CLINICA FARALLONES S A" },
+      { id: "ips-127", ciudad: "CALI", regional: "CALI", nombre: "CLINICA NUESTRA SENORA DE LOS REMEDIOS" },
+      { id: "ips-128", ciudad: "CALI", regional: "CALI", nombre: "CLINICA SEBASTIAN DE BELALCAZAR" },
+      { id: "ips-129", ciudad: "CALI", regional: "CALI", nombre: "CLINICA VERSALLES LTDA" },
+      { id: "ips-130", ciudad: "CALI", regional: "CALI", nombre: "CLINICADE OCCIDENTE S A" },
+      { id: "ips-131", ciudad: "CALI", regional: "CALI", nombre: "DIME CLINICA NEUROCARDIOVASCULAR SA" },
+      { id: "ips-132", ciudad: "CALI", regional: "CALI", nombre: "FUNDACION CLINICA INFANTIL CLUB NOEL" },
+      { id: "ips-133", ciudad: "CALI", regional: "CALI", nombre: "FUNDACION VALLE DE LILI" },
+      { id: "ips-134", ciudad: "CALI", regional: "CALI", nombre: "GRUPO MENTESANA SAS" },
+      { id: "ips-135", ciudad: "IPIALES", regional: "CALI", nombre: "E S E  HOSPITAL CIVIL DE IPIALES" },
+      { id: "ips-136", ciudad: "PALMIRA", regional: "CALI", nombre: "CLINICA PALMA REAL S A S" },
+      { id: "ips-137", ciudad: "PASTO", regional: "CALI", nombre: "CLINICA CARDIONEUROVASCULAR PABON SAS" },
+      { id: "ips-138", ciudad: "PASTO", regional: "CALI", nombre: "CLINICA ONCOLOGICA AURORA SAS" },
+      { id: "ips-139", ciudad: "PASTO", regional: "CALI", nombre: "COMPANIA OPERADORA CLINICA HISPANOAMERICA SAS" },
+      { id: "ips-140", ciudad: "PASTO", regional: "CALI", nombre: "CORPOSALUD S.A.S." },
+      { id: "ips-141", ciudad: "PASTO", regional: "CALI", nombre: "HOSPITAL INFANTIL LOS ANGELES" },
+      { id: "ips-142", ciudad: "PASTO", regional: "CALI", nombre: "HOSPITAL SAN RAFAEL DE PASTO" },
+      { id: "ips-143", ciudad: "PASTO", regional: "CALI", nombre: "HOSPITAL UNIVER DEPARTAMENTAL DE NARIÑO E S E" },
+      { id: "ips-144", ciudad: "POPAYAN", regional: "CALI", nombre: "CLINICA LA ESTANCIA S A" },
+      { id: "ips-145", ciudad: "POPAYAN", regional: "CALI", nombre: "CLINICA SAN RAFAEL DE POPAYÁN SAS" },
+      { id: "ips-146", ciudad: "POPAYAN", regional: "CALI", nombre: "E S E  HOSPITAL SUSANA LOPEZ DE VALENCIA" },
+      { id: "ips-147", ciudad: "POPAYAN", regional: "CALI", nombre: "HOSPITAL UNIVERSITARIO SAN JOSE DE POPAYAN ESE" },
+      { id: "ips-148", ciudad: "POPAYAN", regional: "CALI", nombre: "SANAR Y VIVIR IPS SAS" },
+      { id: "ips-149", ciudad: "TULUA", regional: "CALI", nombre: "CLINICA SAN FRANCISCO S A" },
+      { id: "ips-150", ciudad: "TULUA", regional: "CALI", nombre: "E S E  HOSPITAL TOMAS URIBE URIBE" },
+      { id: "ips-151", ciudad: "CHIQUINQUIRA", regional: "CENTRO ORIENTE", nombre: "HOSPITAL DE CHIQUINQUIRA" },
+      { id: "ips-152", ciudad: "DUITAMA", regional: "CENTRO ORIENTE", nombre: "CLINICA BOYACA LTDA" },
+      { id: "ips-153", ciudad: "DUITAMA", regional: "CENTRO ORIENTE", nombre: "EMPRESA SOCIAL DEL ESTADO HOSPITAL REGIONAL DE DUITAMA" },
+      { id: "ips-154", ciudad: "FLORENCIA", regional: "CENTRO ORIENTE", nombre: "CENTRO DE IMAGENES DIAGNOSTICAS CEDIM IPS SAS" },
+      { id: "ips-155", ciudad: "FLORENCIA", regional: "CENTRO ORIENTE", nombre: "CENTRO PSIQUIATRICO EL DIVINO NIÑO IPS SOCIEDAD LI" },
+      { id: "ips-156", ciudad: "FLORENCIA", regional: "CENTRO ORIENTE", nombre: "CLINICA MEDILASER SA (FLORENCIA)" },
+      { id: "ips-157", ciudad: "FLORENCIA", regional: "CENTRO ORIENTE", nombre: "E S E  HOSP  DEPARTAMENTAL MARIA INMACULADA" },
+      { id: "ips-158", ciudad: "GARZON", regional: "CENTRO ORIENTE", nombre: "E S E  HOSPITAL SAN VICENTE DE PAUL" },
+      { id: "ips-159", ciudad: "GARZON", regional: "CENTRO ORIENTE", nombre: "ESE MARIA AUXILIADORA DE GARZON" },
+      { id: "ips-160", ciudad: "GIRARDOT", regional: "CENTRO ORIENTE", nombre: "CAJA COLOMBIANA DE SUBSIDIO FAMILIAR COLSUBSIDIO" },
+      { id: "ips-161", ciudad: "GIRARDOT", regional: "CENTRO ORIENTE", nombre: "HEALTH & LIFE IPS SAS" },
+      { id: "ips-162", ciudad: "GIRARDOT", regional: "CENTRO ORIENTE", nombre: "JUNICAL MEDICAL SAS" },
+      { id: "ips-163", ciudad: "IBAGUE", regional: "CENTRO ORIENTE", nombre: "AVIDANTI SAS" },
+      { id: "ips-164", ciudad: "IBAGUE", regional: "CENTRO ORIENTE", nombre: "CLINALTEC SAS" },
+      { id: "ips-165", ciudad: "IBAGUE", regional: "CENTRO ORIENTE", nombre: "CLINICA KERALTY IBAGUE" },
+      { id: "ips-166", ciudad: "IBAGUE", regional: "CENTRO ORIENTE", nombre: "HOSPITAL FEDERICO LLERAS ACOSTA ESE" },
+      { id: "ips-167", ciudad: "IBAGUE", regional: "CENTRO ORIENTE", nombre: "MEDICADIZ SAS" },
+      { id: "ips-168", ciudad: "IBAGUE", regional: "CENTRO ORIENTE", nombre: "UNIDAD MATERNO INFANTIL DEL TOLIMA SA" },
+      { id: "ips-169", ciudad: "NEIVA", regional: "CENTRO ORIENTE", nombre: "CLINICA BELO HORIZONTE LTDA" },
+      { id: "ips-170", ciudad: "NEIVA", regional: "CENTRO ORIENTE", nombre: "CLINICA MEDILASER SA (NEIVA)" },
+      { id: "ips-171", ciudad: "NEIVA", regional: "CENTRO ORIENTE", nombre: "CLINICA UROS SA" },
+      { id: "ips-172", ciudad: "NEIVA", regional: "CENTRO ORIENTE", nombre: "E S E  HOSP  UNIVERSITARIO HERNANDO MONCALEANO P" },
+      { id: "ips-173", ciudad: "PITALITO", regional: "CENTRO ORIENTE", nombre: "CLINICA REINA ISABEL SAS" },
+      { id: "ips-174", ciudad: "PITALITO", regional: "CENTRO ORIENTE", nombre: "E S E  HOSPITAL SAN ANTONIO DE PITALITO" },
+      { id: "ips-175", ciudad: "PITALITO", regional: "CENTRO ORIENTE", nombre: "SALUD VITAL DEL HUILA IPS SAS  CLINICA LA MARIANA" },
+      { id: "ips-176", ciudad: "SOGAMOSO", regional: "CENTRO ORIENTE", nombre: "CLINICA DE ESPECIALISTAS LTDA (SOGAMOSO)" },
+      { id: "ips-177", ciudad: "SOGAMOSO", regional: "CENTRO ORIENTE", nombre: "HOSPITAL REGIONAL DE SOGAMOSO EMPRESA SOCIAL DEL ESTADO" },
+      { id: "ips-178", ciudad: "TUNJA", regional: "CENTRO ORIENTE", nombre: "CENTRO DE REHABILITACION INTEGRAL DE BOYACA" },
+      { id: "ips-179", ciudad: "TUNJA", regional: "CENTRO ORIENTE", nombre: "CLINICA MEDILASER SA (TUNJA)" },
+      { id: "ips-180", ciudad: "TUNJA", regional: "CENTRO ORIENTE", nombre: "E S E  HOSPITAL SAN RAFAEL DE TUNJA" },
+      { id: "ips-181", ciudad: "TUNJA", regional: "CENTRO ORIENTE", nombre: "EMPRESA SOCILA DEL ESTADO SANTIAGO DE TUNJA" },
+      { id: "ips-182", ciudad: "TUNJA", regional: "CENTRO ORIENTE", nombre: "HEALTH Y LIFE IPS SAS" },
+      { id: "ips-183", ciudad: "TUNJA", regional: "CENTRO ORIENTE", nombre: "SAS  CENTRO DE CANCEROLOGIA DE BOYACA" },
+      { id: "ips-184", ciudad: "VILLAVICENCIO", regional: "CENTRO ORIENTE", nombre: "ANGIOGRAFIA DE COLOMBIA S EN C" },
+      { id: "ips-185", ciudad: "VILLAVICENCIO", regional: "CENTRO ORIENTE", nombre: "CORPORACION CLINICA UNIVERSIDAD COOPERATIVA DE COLOMBIA - CLINICA UCC" },
+      { id: "ips-186", ciudad: "VILLAVICENCIO", regional: "CENTRO ORIENTE", nombre: "HOSPITAL DE LA GENTE ALTA COMPLEJIDAD" },
+      { id: "ips-187", ciudad: "VILLAVICENCIO", regional: "CENTRO ORIENTE", nombre: "IPS SALUD MENTAL MONTE SINAI SAS" },
+      { id: "ips-188", ciudad: "VILLAVICENCIO", regional: "CENTRO ORIENTE", nombre: "SERVIMEDICOS LTDA" },
+      { id: "ips-189", ciudad: "YOPAL", regional: "CENTRO ORIENTE", nombre: "HOSPITAL REGIONAL DE LA ORINOQUIA ESE" },
+      { id: "ips-190", ciudad: "YOPAL", regional: "CENTRO ORIENTE", nombre: "SERVICIO INTEGRAL DE MEDICINA AMBULATORIA SAS" },
+      { id: "ips-191", ciudad: "YOPAL", regional: "CENTRO ORIENTE", nombre: "SOCIEDAD CLINICA CASANARE LTDA" },
+      { id: "ips-192", ciudad: "ARMENIA", regional: "MEDELLIN", nombre: "CLINICA LA SAGRADA FAMILIA SAS" },
+      { id: "ips-193", ciudad: "ARMENIA", regional: "MEDELLIN", nombre: "CLINICA SAN RAFAEL ARMENIA" },
+      { id: "ips-194", ciudad: "ARMENIA", regional: "MEDELLIN", nombre: "HOSPITAL UNIVERSITARIO SAN JUAN DE DIOS" },
+      { id: "ips-195", ciudad: "ENVIGADO", regional: "MEDELLIN", nombre: "CENTRO ONCOLOGICO DE ANTIOQUIA SAS" },
+      { id: "ips-196", ciudad: "ENVIGADO", regional: "MEDELLIN", nombre: "E S E  HOSPITAL MANUEL URIBE ANGEL DE ENVIGADO" },
+      { id: "ips-197", ciudad: "MANIZALES", regional: "MEDELLIN", nombre: "AVIDANTI SAS   MANIZALES" },
+      { id: "ips-198", ciudad: "MANIZALES", regional: "MEDELLIN", nombre: "CLINICA PSIQUIATRICA SAN JUAN DE DIOS" },
+      { id: "ips-199", ciudad: "MANIZALES", regional: "MEDELLIN", nombre: "CLINICA VERSALLES S A" },
+      { id: "ips-200", ciudad: "MANIZALES", regional: "MEDELLIN", nombre: "ONCOLOGOS DEL OCCIDENTE SAS (MANIZALES)" },
+      { id: "ips-201", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "CENTRO CARDIOVASCULAR COLOMBIANO CLIN SANTA MARIA" },
+      { id: "ips-202", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "CLINICA EL ROSARIO (MEDELLIN)" },
+      { id: "ips-203", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "CLINICA EL ROSARIO (SEDE TESORO)" },
+      { id: "ips-204", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "CLINICA MEDELLIN S A  SEDE OCCIDENTE" },
+      { id: "ips-205", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "CLINICA SOMA S A" },
+      { id: "ips-206", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "HOSPITAL PABLO TOBON URIBE" },
+      { id: "ips-207", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "INVERSIONES MEDICAS DE ANTIOQUIA S A CLINICA LAS V" },
+      { id: "ips-208", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "PROMOTORA MEDICA Y ODONTOLOGICA DE ANTIOQUIA SA" },
+      { id: "ips-209", ciudad: "MEDELLIN", regional: "MEDELLIN", nombre: "SEDE PRINCIPAL HOSPITAL ALMA MÁTER DE ANTIOQUIA" },
+      { id: "ips-210", ciudad: "PEREIRA", regional: "MEDELLIN", nombre: "CLINICA CENTRAL DEL EJE S.A.S" },
+      { id: "ips-211", ciudad: "PEREIRA", regional: "MEDELLIN", nombre: "LIGA CONTRA EL CANCER SECCIONAL RISARALDA" },
+      { id: "ips-212", ciudad: "PEREIRA", regional: "MEDELLIN", nombre: "SOCIMEDICOS S A S" },
+      { id: "ips-213", ciudad: "QUIBDO", regional: "MEDELLIN", nombre: "NUEVA EMPRESA SOCIAL DEL ESTADO HOSPITAL DEPARTAMENTAL SAN FRANCISCO DE ASIS" },
+      { id: "ips-214", ciudad: "QUIBDO", regional: "MEDELLIN", nombre: "SOCIEDAD MEDICA VIDA S A" },
+      { id: "ips-215", ciudad: "RIONEGRO", regional: "MEDELLIN", nombre: "CENTRO CARDIOVASCULAR SOMER INCARE S A" },
+      { id: "ips-216", ciudad: "RIONEGRO", regional: "MEDELLIN", nombre: "SOCIEDAD MEDICA DE RIONEGRO S A" }
     ];
 
+    // 3. CLASIFICADOR AUTOMÁTICO POR CIE-10 + RESTO A URGENCIAS GENERALES
     function clasificarPorCIE10(codigoRaw, diagnosticoRaw = "") {
       const cie = (codigoRaw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
       const diag = (diagnosticoRaw || "").toUpperCase();
@@ -480,14 +667,14 @@
       return "Urgencias Generales";
     }
 
-    // PROCESADOR PRINCIPAL DE ARCHIVOS
-    async function procesarArchivosIPS(event, ipsId) {
-      const files = Array.from(event.target.files || []);
+    // 4. PROCESADOR DE ARCHIVOS (CLIC O ARRASTRAR Y SOLTAR)
+    async function procesarListaArchivos(filesList, ipsId) {
+      const files = Array.from(filesList || []);
       if (!files.length) return;
 
       const ips = CATALOGO_IPS.find(i => i.id === ipsId);
       let nuevosPacientes = [];
-      mostrarToast(`⏳ Leyendo ${files.length} archivo(s) de ${ips.nombre}...`);
+      mostrarToast(`⏳ Leyendo ${files.length} archivo(s) para ${ips.nombre}...`);
 
       for (const file of files) {
         const ext = file.name.split('.').pop().toLowerCase();
@@ -497,8 +684,7 @@
             nuevosPacientes.push(...normalizarFilasEstructuradas(filas, ips, file.name));
           } else if (ext === 'xlsx' || ext === 'xls') {
             if (typeof XLSX === 'undefined') {
-              mostrarToast("⚠️ La librería de Excel (XLSX) fue bloqueada por tu red. Guarda el Excel como CSV (.csv) e inténtalo de nuevo.");
-              event.target.value = "";
+              mostrarToast("⚠️ La librería de Excel (XLSX) fue bloqueada por tu red. Guarda el archivo como CSV (.csv) e inténtalo de nuevo.");
               return;
             }
             const filas = await leerExcelInteligente(file);
@@ -506,7 +692,6 @@
           } else if (ext === 'docx' || ext === 'doc') {
             if (typeof mammoth === 'undefined') {
               mostrarToast("⚠️ La librería de Word fue bloqueada por tu red. Exporta el Word a PDF o CSV.");
-              event.target.value = "";
               return;
             }
             const filas = await leerWordDocx(file);
@@ -514,7 +699,6 @@
           } else if (ext === 'pdf') {
             if (typeof pdfjsLib === 'undefined') {
               mostrarToast("⚠️ La librería de PDF fue bloqueada por tu red.");
-              event.target.value = "";
               return;
             }
             const filas = await leerPDF(file);
@@ -531,14 +715,17 @@
       if (nuevosPacientes.length > 0) {
         pacientes.push(...nuevosPacientes);
         actualizarTodo();
-        mostrarToast(`✅ ${nuevosPacientes.length} paciente(s) cargados y clasificados desde ${ips.nombre}`);
+        mostrarToast(`✅ ${nuevosPacientes.length} paciente(s) cargados y clasificados en ${ips.nombre}`);
       } else {
-        mostrarToast(`⚠️ Se abrió ${files[0].name}, pero no se encontraron columnas de pacientes/CIE-10.`);
+        mostrarToast(`⚠️ Se abrió ${files[0].name}, pero no se detectaron filas con datos de pacientes/CIE-10.`);
       }
+    }
+
+    async function procesarArchivosIPS(event, ipsId) {
+      await procesarListaArchivos(event.target.files, ipsId);
       event.target.value = "";
     }
 
-    // LECTOR CSV NATIVO (NO DEPENDE DE INTERNET)
     function leerCSVNativo(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -557,7 +744,6 @@
       });
     }
 
-    // LECTOR EXCEL CON DETECCIÓN AUTOMÁTICA DE FILA DE ENCABEZADO
     function leerExcelInteligente(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -567,9 +753,13 @@
             const workbook = XLSX.read(data, { type: 'array' });
             let todasLasFilas = [];
 
-            workbook.SheetNames.forEach(sheetName => {
+            // Priorizar hoja CENSO si existe, de lo contrario leer todas
+            const hojas = workbook.SheetNames.some(s => s.toUpperCase() === "CENSO")
+              ? workbook.SheetNames.filter(s => s.toUpperCase() === "CENSO")
+              : workbook.SheetNames;
+
+            hojas.forEach(sheetName => {
               const sheet = workbook.Sheets[sheetName];
-              // Leer como matriz de filas para encontrar dónde empiezan realmente los títulos
               const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
               if (matrix.length > 0) {
                 todasLasFilas.push(...convertirMatrizAObjetos(matrix));
@@ -583,13 +773,17 @@
       });
     }
 
-    // DETECTA EN QUÉ FILA ESTÁN LOS ENCABEZADOS REALES (IGNORANDO LOGOS O TÍTULOS SUPERIORES)
     function convertirMatrizAObjetos(matrix) {
       let headerRowIdx = 0;
-      const palabrasClave = ["PACIENTE", "NOMBRE", "IDENTIFICACION", "DOCUMENTO", "CEDULA", "CIE", "DIAGNOSTICO", "DX", "CAMA", "ESTANCIA", "SERVICIO"];
+      const palabrasClave = [
+        "PACIENTE", "NOMBRE", "APELLIDO", "USUARIO", "AFILIADO",
+        "IDENTIFICACION", "DOCUMENTO", "CEDULA", "DOC", "HISTORIA",
+        "CIE", "DIAGNOSTICO", "DX", "PATOLOGIA",
+        "CAMA", "HABITACION", "UBICACION", "ESTANCIA", "DIAS", "SERVICIO", "PISO"
+      ];
 
-      for (let i = 0; i < Math.min(matrix.length, 20); i++) {
-        const rowStr = matrix[i].map(c => String(c || "").toUpperCase()).join(" ");
+      for (let i = 0; i < Math.min(matrix.length, 30); i++) {
+        const rowStr = matrix[i].map(c => String(c || "").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")).join(" ");
         const coincidencias = palabrasClave.filter(kw => rowStr.includes(kw)).length;
         if (coincidencias >= 2) {
           headerRowIdx = i;
@@ -597,7 +791,10 @@
         }
       }
 
-      const headers = matrix[headerRowIdx].map((h, idx) => String(h || `COL_${idx}`).trim());
+      const headers = matrix[headerRowIdx].map((h, idx) => {
+        const clean = String(h || "").trim();
+        return clean !== "" ? clean : `COL_${idx}`;
+      });
       const objetos = [];
 
       for (let r = headerRowIdx + 1; r < matrix.length; r++) {
@@ -689,18 +886,18 @@
           return "";
         };
 
-        const identificacion = getVal(["IDENTIFICACION", "DOCUMENTO", "CEDULA", "NUM_DOC", "HISTORIA", "CC", "ID"]);
+        const identificacion = getVal(["IDENTIFICACION", "DOCUMENTO", "CEDULA", "NUM_DOC", "NRO_DOC", "NRO DOC", "HISTORIA", "CC", "ID"]);
         const paciente = getVal(["PACIENTE", "NOMBRE", "USUARIO", "AFILIADO", "APELLIDO"]);
-        const cie10Raw = getVal(["CIE10", "CIE-10", "CIE", "CODIGO_DX", "COD_DIAG", "DX_PRINCIPAL", "CODIGO"]);
-        const diagnostico = getVal(["DIAGNOSTICO", "DESCRIPCION", "DX", "ENFERMEDAD", "MOTIVO", "PATOLOGIA"]);
+        const cie10Raw = getVal(["CIE10", "CIE-10", "CIE", "COD_DX", "COD DX", "CODIGO_DX", "COD_DIAG", "DX_PRINCIPAL", "CODIGO"]);
+        const diagnostico = getVal(["DIAGNOSTICO", "DESCRIPCION", "DX_PRINCIPAL", "DX", "ENFERMEDAD", "MOTIVO", "PATOLOGIA"]);
         const servicio = getVal(["SERVICIO", "UNIDAD", "AREA", "SECCION", "ESPECIALIDAD"]) || "Urgencias";
-        const piso = getVal(["PISO", "TORRE", "PABELLON", "BLOQUE", "SEDE"]) || "Piso 1";
-        const cama = getVal(["CAMA", "UBICACION", "CUBICULO", "BOX", "CAMILLA", "HABITACION"]) || "Por asignar";
-        const estanciaStr = getVal(["ESTANCIA", "DIAS", "TIEMPO", "PERMANENCIA"]);
+        const piso = getVal(["PISO", "TORRE", "PABELLON", "BLOQUE", "SEDE", "ALA"]) || "Piso 1";
+        const cama = getVal(["CAMA", "UBICACION", "CUBICULO", "BOX", "CAMILLA", "HABITACION", "HAB"]) || "Por asignar";
+        const estanciaStr = getVal(["ESTANCIA", "DIAS", "TIEMPO", "PERMANENCIA", "HOSP"]);
 
-        // Si la fila no tiene ningún dato útil, saltarla
         if (!identificacion && !paciente && !cie10Raw && !diagnostico) return;
-        if (paciente.toUpperCase() === "PACIENTE" || identificacion.toUpperCase() === "IDENTIFICACION") return;
+        const pUpper = paciente.toUpperCase();
+        if (pUpper === "PACIENTE" || pUpper.startsWith("TOTAL") || pUpper.startsWith("SUBTOTAL")) return;
 
         let cieLimpio = cie10Raw.toUpperCase().trim();
         if (!cieLimpio && diagnostico) {
@@ -775,17 +972,18 @@
     }
 
     function cargarDemo() {
+      const ipsCali = CATALOGO_IPS.filter(i => i.regional === "CALI");
       const demoData = [
-        { ips: CATALOGO_IPS[0], id: "1006458921", pac: "CARLOS ALBERTO MENDOZA", serv: "Urgencias Adultos", piso: "Piso 1", cama: "U-102", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "Censo_PalmaReal.xlsx" },
-        { ips: CATALOGO_IPS[0], id: "31456789", pac: "MARIA FERNANDA GOMEZ", serv: "Urgencias Reanimación", piso: "Piso 1", cama: "REA-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "Censo_PalmaReal.xlsx" },
-        { ips: CATALOGO_IPS[1], id: "1113654987", pac: "JUAN SEBASTIAN ORTIZ", serv: "Urgencias Cirugía", piso: "Piso 2", cama: "OBS-204", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_HROB.pdf" },
-        { ips: CATALOGO_IPS[2], id: "66890123", pac: "LAURA VALENTINA RIOS", serv: "Urgencias Obstétricas", piso: "Piso 3", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanFrancisco.docx" },
-        { ips: CATALOGO_IPS[4], id: "14890234", pac: "HECTOR FABIO CAICEDO", serv: "Urgencias Medicina Interna", piso: "Piso 2", cama: "MED-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Buga.xlsx" },
-        { ips: CATALOGO_IPS[7], id: "1061789456", pac: "ANDRES FELIPE MUÑOZ", serv: "Urgencias Trauma", piso: "Piso 1", cama: "NCX-03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_Popayan.xlsx" },
-        { ips: CATALOGO_IPS[8], id: "1144098765", pac: "DIANA CAROLINA VELEZ", serv: "Urgencias Salud Mental", piso: "Piso 4", cama: "PSI-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_LaEstancia.csv" },
-        { ips: CATALOGO_IPS[10], id: "98345120", pac: "JORGE ENRIQUE DELGADO", serv: "Urgencias Triage II", piso: "Piso 1", cama: "GEN-14", dias: 1, cie: "R51X", diag: "CEFALEA INESPECIFICA EN ESTUDIO", origen: "Censo_Pasto.pdf" },
-        { ips: CATALOGO_IPS[11], id: "27456123", pac: "LUZ MARINA BENAVIDES", serv: "Urgencias Observación", piso: "Piso 1", cama: "GEN-19", dias: 2, cie: "R104", diag: "DOLOR ABDOMINAL NO ESPECIFICADO", origen: "Censo_Fatima.docx" },
-        { ips: CATALOGO_IPS[12], id: "16789432", pac: "RODRIGO ANTONIO SALAZAR", serv: "Urgencias Infectología", piso: "Piso 2", cama: "AIS-02", dias: 8, cie: "A419", diag: "SEPSIS NO ESPECIFICADA DE ORIGEN PULMONAR", origen: "Censo_ValleLili.xlsx" }
+        { ips: ipsCali[11], id: "1006458921", pac: "CARLOS ALBERTO MENDOZA", serv: "Urgencias Adultos", piso: "Piso 1", cama: "U-102", dias: 4, cie: "A09X", diag: "DIARREA Y GASTROENTERITIS DE PRESUNTO ORIGEN INFECCIOSO", origen: "Censo_PalmaReal.xlsx" },
+        { ips: ipsCali[8], id: "31456789", pac: "MARIA FERNANDA GOMEZ", serv: "Urgencias Reanimación", piso: "Piso 1", cama: "REA-01", dias: 2, cie: "I219", diag: "INFARTO AGUDO DEL MIOCARDIO, SIN OTRA ESPECIFICACION", origen: "Censo_ValleLili.xlsx" },
+        { ips: ipsCali[25], id: "1113654987", pac: "JUAN SEBASTIAN ORTIZ", serv: "Urgencias Cirugía", piso: "Piso 2", cama: "OBS-204", dias: 3, cie: "K358", diag: "APENDICITIS AGUDA, OTRA Y LA NO ESPECIFICADA", origen: "Censo_TomasUribe.pdf" },
+        { ips: ipsCali[24], id: "66890123", pac: "LAURA VALENTINA RIOS", serv: "Urgencias Obstétricas", piso: "Piso 3", cama: "GIN-12", dias: 1, cie: "O141", diag: "PREECLAMPSIA SEVERA EN EL TERCER TRIMESTRE", origen: "Censo_SanFrancisco.docx" },
+        { ips: ipsCali[0], id: "14890234", pac: "HECTOR FABIO CAICEDO", serv: "Urgencias Medicina Interna", piso: "Piso 2", cama: "MED-08", dias: 6, cie: "E111", diag: "DIABETES MELLITUS TIPO 2 CON CETOACIDOSIS", origen: "Censo_Imbanaco.xlsx" },
+        { ips: ipsCali[22], id: "1061789456", pac: "ANDRES FELIPE MUÑOZ", serv: "Urgencias Trauma", piso: "Piso 1", cama: "NCX-03", dias: 5, cie: "S065", diag: "HEMORRAGIA SUBDURAL TRAUMATICA", origen: "Censo_Popayan.xlsx" },
+        { ips: ipsCali[9], id: "1144098765", pac: "DIANA CAROLINA VELEZ", serv: "Urgencias Salud Mental", piso: "Piso 4", cama: "PSI-05", dias: 7, cie: "F200", diag: "ESQUIZOFRENIA PARANOIDE EN CRISIS AGUDA", origen: "Censo_Mentesana.csv" },
+        { ips: ipsCali[17], id: "98345120", pac: "JORGE ENRIQUE DELGADO", serv: "Urgencias Triage II", piso: "Piso 1", cama: "GEN-14", dias: 1, cie: "R51X", diag: "CEFALEA INESPECIFICA EN ESTUDIO", origen: "Censo_Pasto.pdf" },
+        { ips: ipsCali[19], id: "27456123", pac: "LUZ MARINA BENAVIDES", serv: "Urgencias Observación", piso: "Piso 1", cama: "GEN-19", dias: 2, cie: "R104", diag: "DOLOR ABDOMINAL NO ESPECIFICADO", origen: "Censo_LaEstancia.docx" },
+        { ips: ipsCali[5], id: "16789432", pac: "RODRIGO ANTONIO SALAZAR", serv: "Urgencias Infectología", piso: "Piso 2", cama: "AIS-02", dias: 8, cie: "A419", diag: "SEPSIS NO ESPECIFICADA DE ORIGEN PULMONAR", origen: "Censo_Occidente.xlsx" }
       ];
 
       pacientes = demoData.map((d, idx) => ({
@@ -843,6 +1041,7 @@
       const limite = mostrarTodasIps ? totalFiltradas : 12;
       const visibles = lista.slice(0, limite);
 
+      document.getElementById("badgeTotalRed").textContent = CATALOGO_IPS.length;
       document.getElementById("textoConteoIps").textContent = `Mostrando ${visibles.length} de ${totalFiltradas} instituciones`;
       document.getElementById("btnMostrarTodas").classList.toggle("hidden", mostrarTodasIps || totalFiltradas <= 12);
       document.getElementById("btnMostrarMenos").classList.toggle("hidden", !mostrarTodasIps || totalFiltradas <= 12);
@@ -851,7 +1050,7 @@
       grid.innerHTML = visibles.map(ips => {
         const count = pacientes.filter(p => p.ipsId === ips.id).length;
         return `
-          <div class="ips-card">
+          <div class="ips-card" data-ips-id="${ips.id}">
             <div>
               <div class="ips-tags">
                 <div class="tag-group">
@@ -863,12 +1062,34 @@
               <div class="ips-title">${ips.nombre}</div>
             </div>
             <div class="upload-wrapper">
-              <span>Subir archivos (Excel, CSV, PDF, Word)</span>
+              <span>Subir o soltar archivos (Excel, CSV, PDF, Word)</span>
               <input type="file" multiple accept=".xlsx,.xls,.csv,.pdf,.doc,.docx" class="file-overlay-input" onchange="procesarArchivosIPS(event, '${ips.id}')" />
             </div>
           </div>
         `;
       }).join("");
+
+      document.querySelectorAll(".ips-card").forEach(card => {
+        const ipsId = card.getAttribute("data-ips-id");
+        card.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          card.classList.add("drag-over");
+        });
+        card.addEventListener("dragleave", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          card.classList.remove("drag-over");
+        });
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          card.classList.remove("drag-over");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            procesarListaArchivos(e.dataTransfer.files, ipsId);
+          }
+        });
+      });
     }
 
     function obtenerPacientesPorRegional() {
@@ -1025,7 +1246,6 @@
         "ARCHIVO ORIGEN": p.origen
       }));
 
-      // Si XLSX está disponible, exportar multi-hoja; si no, exportar CSV nativo
       if (typeof XLSX !== 'undefined') {
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapRows(base)), "Consolidado_Urgencias");
