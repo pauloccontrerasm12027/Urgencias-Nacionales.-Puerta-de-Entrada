@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analizador Nacional de Censos Clínicos — Red de 261 IPS Colombia</title>
+  <title>Analizador Nacional de Censos Clínicos — Red de IPS Colombia</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -287,7 +287,7 @@
       padding: 18px 20px;
     }
 
-    /* BULK DROPZONE BANNER (261 IPS IN ONE DROP) */
+    /* BULK DROPZONE BANNER */
     .bulk-dropzone {
       border: 2px dashed #38bdf8;
       background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
@@ -635,8 +635,20 @@
 
     .clinic-auditor-tag {
       font-size: 11px;
+      color: #334155;
+      font-weight: 600;
+      margin-top: 5px;
+      background: #f8fafc;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .clinic-auditor-sub {
+      font-size: 10px;
       color: #64748b;
-      margin-top: 3px;
+      font-weight: 500;
+      margin-top: 2px;
     }
 
     .upload-drop-btn {
@@ -881,7 +893,7 @@
       overflow: hidden;
     }
 
-    .modal-box.modal-lg { max-width: 920px; }
+    .modal-box.modal-lg { max-width: 940px; }
     .modal-box.modal-sm { max-width: 460px; }
 
     .modal-header {
@@ -1011,7 +1023,7 @@
       <div>
         <div class="header-title-row">
           <h1 class="header-title">Analizador Diario de Censos Clínicos — Urgencias Nacionales</h1>
-          <span class="badge-regional-top">Red Nacional · 261 IPS · 6 Regionales</span>
+          <span class="badge-regional-top">Red Nacional · 6 Regionales</span>
         </div>
         <p class="header-subtitle">
           Carga Masiva antes de 9:00 AM · Control de Estancia, Piso y Cama · Despacho Automático por Auditor
@@ -1031,7 +1043,7 @@
 
         <button onclick="openIpsMasterModal()" class="btn btn-indigo">
           <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          Red IPS (<span id="headerIpsCount">261</span>)
+          Red IPS (<span id="headerIpsCount">265</span>)
         </button>
 
         <button onclick="openCieModal()" class="btn btn-blue">
@@ -1073,7 +1085,7 @@
   <!-- MAIN CONTENT -->
   <main class="container main-content">
 
-    <!-- BULK UPLOAD DROPZONE (FOR 261 IPS AT ONCE) -->
+    <!-- BULK UPLOAD DROPZONE -->
     <section
       id="bulkDropzone"
       class="bulk-dropzone"
@@ -1088,7 +1100,7 @@
         <div>
           <div class="bulk-title">Carga Masiva Rápida (Arrastra aquí todos los censos del día juntos)</div>
           <div class="bulk-desc">
-            Selecciona o arrastra decenas o cientos de archivos Excel, CSV o PDF a la vez: el sistema identifica automáticamente la IPS por el nombre del archivo o encabezado y la asigna a su Auditor.
+            Selecciona o arrastra decenas o cientos de archivos Excel, CSV o PDF a la vez: el sistema detecta encabezados con logo (ej. HIC), identifica la IPS y muestra su Auditor asignado.
           </div>
         </div>
       </div>
@@ -1101,7 +1113,7 @@
         </label>
 
         <button onclick="openMissingIpsModal()" class="btn btn-white">
-          Ver IPS Faltantes (<span id="missingIpsCountBtn">261</span>)
+          Ver IPS Faltantes (<span id="missingIpsCountBtn">265</span>)
         </button>
 
         <button onclick="openAuditorDispatchModal()" class="btn btn-amber">
@@ -1118,7 +1130,7 @@
             <span class="badge-rules-active">REGLAS ACTIVAS</span>
             <label class="checkbox-label">
               <input type="checkbox" id="excludePlanToggle" checked onchange="reprocessAll()">
-              <span>Solo PBS <span style="color:#64748b;font-weight:400;">(Excluye Medicina Prepagada / Complementarios)</span></span>
+              <span>Solo PBS <span style="color:#64748b;font-weight:400;">(Excluye Medicina Prepagada / Pólizas)</span></span>
             </label>
             <label class="checkbox-label">
               <input type="checkbox" id="onlyMatchedCieToggle" checked onchange="reprocessAll()">
@@ -1155,7 +1167,7 @@
           <div class="kpi-card kpi-slate">
             <span class="kpi-label">IPS CARGADAS</span>
             <div class="kpi-value">
-              <span id="kpiIpsLoaded">0</span><span style="font-size:14px;color:#64748b;">/<span id="kpiIpsTotal">261</span></span>
+              <span id="kpiIpsLoaded">0</span><span style="font-size:14px;color:#64748b;">/<span id="kpiIpsTotal">265</span></span>
             </div>
             <span id="kpiScopeSubtitle" class="kpi-sub">Nacional (6 Reg.)</span>
           </div>
@@ -1191,7 +1203,7 @@
             Carga Individual por Institución — <span id="gridRegionalTitle" style="color:#0369a1;">Todas las Regionales</span>
           </h2>
           <p class="section-subtitle">
-            También puedes arrastrar o subir archivos directamente en la tarjeta específica de cada clínica u hospital.
+            Arrastra o sube archivos directamente en la tarjeta de cada clínica u hospital. Muestra su Auditor asignado de Concurrencia y Cuentas Médicas.
           </p>
         </div>
 
@@ -1202,7 +1214,7 @@
             oninput="resetGridLimitAndRender()"
             placeholder="Buscar clínica, hospital, auditor o ciudad..."
             class="input-control"
-            style="width:250px;"
+            style="width:255px;"
           />
 
           <label class="checkbox-label" style="background:#f8fafc;border:1px solid #e2e8f0;padding:5px 10px;border-radius:8px;">
@@ -1219,7 +1231,7 @@
         <div id="clinicsGrid" class="clinics-grid"></div>
 
         <div id="gridLoadMoreBar" class="load-more-bar hidden">
-          <span id="gridShowingLabel">Mostrando 24 de 261 instituciones</span>
+          <span id="gridShowingLabel">Mostrando 24 de 265 instituciones</span>
           <div style="display:flex;gap:8px;">
             <button onclick="showMoreClinics(40)" class="btn btn-light">Mostrar +40 IPS</button>
             <button onclick="showAllClinics()" class="btn btn-cie-pill">Mostrar todas (<span id="gridRemainingCount">0</span>)</button>
@@ -1240,11 +1252,11 @@
         </div>
 
         <div class="table-filters">
-          <select id="filterAuditorSelect" onchange="renderRecordsTable()" class="select-control" style="max-width:175px;">
+          <select id="filterAuditorSelect" onchange="renderRecordsTable()" class="select-control" style="max-width:195px;">
             <option value="">Todos los Auditores</option>
           </select>
 
-          <select id="filterClinicSelect" onchange="renderRecordsTable()" class="select-control" style="max-width:185px;">
+          <select id="filterClinicSelect" onchange="renderRecordsTable()" class="select-control" style="max-width:195px;">
             <option value="">Todas las IPS</option>
           </select>
 
@@ -1279,10 +1291,10 @@
             <tr>
               <th>Cuadro</th>
               <th>Regional / Ciudad / IPS</th>
-              <th>Auditor</th>
+              <th>Auditor Asignado</th>
               <th>Identificación</th>
               <th>Paciente</th>
-              <th>Servicio</th>
+              <th>Servicio / Sección</th>
               <th>Piso</th>
               <th>Ubicación / Cama</th>
               <th>Días Estancia</th>
@@ -1297,7 +1309,7 @@
       <div id="emptyTableState" class="empty-state">
         <h3>No hay pacientes para los filtros seleccionados</h3>
         <p>
-          Arrastra los censos del día en la zona de carga masiva superior o haz clic en <strong>Cargar Demo</strong> para probar el lector con estancias compuestas (<code>1dias 10hrs 32min</code>), camas, pisos y despacho a auditores.
+          Sube el censo del <strong>Hospital Internacional de Colombia (HIC)</strong> o cualquier otra IPS: ahora reconoce encabezados debajo de logos (fila 6), captura correctamente <strong>Documento</strong>, <strong>Paciente</strong>, <strong>No. Días Estancia</strong> y muestra los auditores reales de Regional Bucaramanga.
         </p>
       </div>
     </section>
@@ -1310,17 +1322,15 @@
       <div class="modal-header">
         <div>
           <h3>Despacho Diario a Auditores (Antes de 9:00 AM)</h3>
-          <p>Genera automáticamente el correo electrónico, mensaje de WhatsApp/Teams y Excel individual por cada Auditor.</p>
+          <p>Genera automáticamente el correo electrónico, mensaje de WhatsApp/Teams y Excel individual por cada Auditor según sus IPS asignadas.</p>
         </div>
         <button onclick="closeAuditorDispatchModal()" class="modal-close">&times;</button>
       </div>
 
-      <div class="modal-body" id="auditorDispatchBody">
-        <!-- Populated dynamically -->
-      </div>
+      <div class="modal-body" id="auditorDispatchBody"></div>
 
       <div class="modal-footer">
-        <span style="font-size:11px;color:#64748b;">Tip: Configura los nombres y correos reales de tus auditores en <strong>Red IPS (261)</strong>.</span>
+        <span style="font-size:11px;color:#64748b;">Los auditores de Regional Bucaramanga ya están precargados desde tu matriz oficial.</span>
         <button onclick="closeAuditorDispatchModal()" class="btn btn-blue">Cerrar</button>
       </div>
     </div>
@@ -1346,30 +1356,30 @@
     </div>
   </div>
 
-  <!-- MODAL: RED DE 261 IPS -->
+  <!-- MODAL: RED DE IPS -->
   <div id="ipsMasterModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
         <div>
-          <h3>Directorio Nacional de Instituciones (261 IPS)</h3>
-          <p>Actualmente tienes <strong id="modalIpsTotal" style="color:#ffffff;">261</strong> clínicas/hospitales organizados en 6 Regionales y asignados a Auditores.</p>
+          <h3>Directorio Nacional de Instituciones (<span id="modalIpsTotalHeader">265</span> IPS)</h3>
+          <p>Incluye la matriz oficial de auditores de Regional Bucaramanga y las 6 regionales nacionales.</p>
         </div>
         <button onclick="closeIpsMasterModal()" class="modal-close">&times;</button>
       </div>
 
       <div class="modal-body">
         <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong style="color:#1e1b4b;">Importar tu Maestro Oficial de 261 IPS con Auditores Asignados (Excel/CSV)</strong>
+          <strong style="color:#1e1b4b;">Importar o Actualizar Directorio de IPS y Auditores (Excel/CSV)</strong>
           <p style="color:#3730a3;">
-            Columnas soportadas: <code>REGIONAL</code>, <code>CIUDAD</code>, <code>IPS</code>, <code>AUDITOR</code>, <code>CORREO_AUDITOR</code> y <code>ALIAS_ARCHIVO</code> (palabras clave para identificar el archivo automáticamente).
+            Columnas soportadas: <code>REGIONAL</code>, <code>CIUDAD</code>, <code>IPS</code>, <code>AUDITOR</code>, <code>AUDITOR_CUENTAS_MEDICAS</code>, <code>CORREO_AUDITOR</code> y <code>ALIAS_ARCHIVO</code>.
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
             <label class="btn btn-indigo" style="cursor:pointer;">
-              Importar Excel/CSV de 261 IPS
+              Importar Excel/CSV de IPS
               <input type="file" accept=".xlsx,.xls,.csv" onchange="importIpsDirectoryFile(event)" class="hidden" />
             </label>
             <button onclick="downloadIpsTemplate()" class="btn btn-white">
-              Descargar Plantilla Actual (261 IPS)
+              Descargar Plantilla Actual
             </button>
           </div>
         </div>
@@ -1378,7 +1388,7 @@
       </div>
 
       <div class="modal-footer">
-        <button onclick="resetDefaultClinics()" class="btn btn-light">Restaurar 261 IPS base</button>
+        <button onclick="resetDefaultClinics()" class="btn btn-light">Restaurar Directorio Base</button>
         <button onclick="closeIpsMasterModal()" class="btn btn-blue">Cerrar</button>
       </div>
     </div>
@@ -1443,8 +1453,8 @@
         <div>
           <label style="display:block;font-weight:600;margin-bottom:4px;">Regional</label>
           <select id="newClinicRegional" class="select-control" style="width:100%;">
-            <option value="Bogotá">Bogotá</option>
             <option value="Bucaramanga">Bucaramanga</option>
+            <option value="Bogotá">Bogotá</option>
             <option value="Barranquilla">Barranquilla</option>
             <option value="Cali">Cali</option>
             <option value="Medellín">Medellín</option>
@@ -1453,19 +1463,19 @@
         </div>
         <div>
           <label style="display:block;font-weight:600;margin-bottom:4px;">Ciudad / Municipio</label>
-          <input type="text" id="newClinicCity" placeholder="Ej. CÚCUTA" class="input-control" style="width:100%;text-transform:uppercase;">
+          <input type="text" id="newClinicCity" placeholder="Ej. PIEDECUESTA" class="input-control" style="width:100%;text-transform:uppercase;">
         </div>
         <div>
           <label style="display:block;font-weight:600;margin-bottom:4px;">Nombre de la Clínica u Hospital</label>
-          <input type="text" id="newClinicName" placeholder="Ej. Medical Duarte ZF SAS" class="input-control" style="width:100%;">
+          <input type="text" id="newClinicName" placeholder="Ej. Hospital Internacional de Colombia" class="input-control" style="width:100%;">
         </div>
         <div>
-          <label style="display:block;font-weight:600;margin-bottom:4px;">Auditor Asignado</label>
-          <input type="text" id="newClinicAuditor" placeholder="Ej. Dra. Laura Martínez" class="input-control" style="width:100%;">
+          <label style="display:block;font-weight:600;margin-bottom:4px;">Auditor Concurrencia</label>
+          <input type="text" id="newClinicAuditor" placeholder="Ej. Cindy Salazar" class="input-control" style="width:100%;">
         </div>
         <div>
-          <label style="display:block;font-weight:600;margin-bottom:4px;">Correo del Auditor</label>
-          <input type="email" id="newClinicAuditorEmail" placeholder="auditor@entidad.com" class="input-control" style="width:100%;">
+          <label style="display:block;font-weight:600;margin-bottom:4px;">Auditor Cuentas Médicas / Auxiliar</label>
+          <input type="text" id="newClinicAuditorCM" placeholder="Ej. Ingrid Roa / Sebastian Castro" class="input-control" style="width:100%;">
         </div>
       </div>
       <div class="modal-footer" style="justify-content:flex-end;">
@@ -1488,17 +1498,83 @@
 
     const REGIONALES = [
       'Todas',
-      'Bogotá',
       'Bucaramanga',
+      'Bogotá',
       'Barranquilla',
       'Cali',
       'Medellín',
       'Centro Oriente'
     ];
 
-    // Build 261 National Institutions across the 6 Regionales with assigned Auditors
-    function buildNational261Clinics() {
-      const seed = {
+    // OFFICIAL REGIONAL BUCARAMANGA AUDITORS MATRIX (FROM USER EXCEL FILE)
+    const BUCARAMANGA_OFFICIAL_IPS = [
+      { city: 'PIEDECUESTA', name: 'Hospital Internacional de Colombia (FCV)', auditor: 'Cindy Salazar', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'HOSPITAL INTERNACIONAL' },
+      { city: 'FLORIDABLANCA', name: 'Fundación Cardiovascular de Colombia (Floridablanca)', auditor: 'Jennifer Figueroa Moreno', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'FUNDACION CARDIOVASCULAR' },
+      { city: 'FLORIDABLANCA', name: 'Fundación Oftalmológica de Santander - FOSCAL', auditor: 'Auditor FOSCAL Floridablanca', auditorCM: 'Cuentas Médicas Floridablanca', alias: 'FOSCAL' },
+      { city: 'FLORIDABLANCA', name: 'Fundación FOSUNAB', auditor: 'Auditor FOSUNAB', auditorCM: 'Cuentas Médicas Floridablanca', alias: 'FOSUNAB' },
+      { city: 'PIEDECUESTA', name: 'Clínica Piedecuesta S.A.', auditor: 'Auditor Piedecuesta', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'CLINICA PIEDECUESTA' },
+      { city: 'BUCARAMANGA', name: 'Clínica Chicamocha S.A.', auditor: 'Jennifer Figueroa Moreno', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'CHICAMOCHA' },
+      { city: 'BUCARAMANGA', name: 'Clínica de Urgencias Bucaramanga SAS', auditor: 'Laura Marcela Herrera Riveros', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'URGENCIAS BUCARAMANGA' },
+      { city: 'BUCARAMANGA', name: 'Clínica Materno Infantil San Luis S.A.', auditor: 'Claudia Liliana Caballero Pizza', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'SAN LUIS' },
+      { city: 'BUCARAMANGA', name: 'Clínica San Pablo S.A.', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'SAN PABLO' },
+      { city: 'BUCARAMANGA', name: 'ESE Hospital Psiquiátrico San Camilo', auditor: 'Karem Marcela Rivera Rojas', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'SAN CAMILO' },
+      { city: 'BUCARAMANGA', name: 'ESE Hospital Universitario de Santander', auditor: 'Auditor HUS Bucaramanga', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'UNIVERSITARIO DE SANTANDER' },
+      { city: 'BUCARAMANGA', name: 'Instituto del Sistema Nervioso del Oriente S.A.', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'SISTEMA NERVIOSO' },
+      { city: 'BUCARAMANGA', name: 'IPS Clínica Gestionar Bienestar Bucaramanga', auditor: 'Auditor Gestionar Bienestar', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'GESTIONAR BIENESTAR' },
+      { city: 'BUCARAMANGA', name: 'Los Comuneros Hospital Universitario de Bucaramanga S.A.', auditor: 'Erika Lancheros Sanchez', auditorCM: 'Cuentas Médicas Bucaramanga', alias: 'COMUNEROS' },
+      { city: 'BARRANCABERMEJA', name: 'ESE Hospital Regional del Magdalena Medio', auditor: 'Lucelly Duque Bautista', auditorCM: 'Lucelly Duque Bautista', alias: 'MAGDALENA MEDIO' },
+      { city: 'BARRANCABERMEJA', name: 'Unidad Clínica La Magdalena S.A.S.', auditor: 'Lucelly Duque Bautista', auditorCM: 'Lucelly Duque Bautista', alias: 'LA MAGDALENA' },
+      { city: 'BARRANCABERMEJA', name: 'Hospital Psiquiátrico San Camilo (Barranca)', auditor: 'Lucelly Duque Bautista', auditorCM: 'Lucelly Duque Bautista', alias: 'SAN CAMILO BARRANCA' },
+      { city: 'BARRANCABERMEJA', name: 'Clínica San José SAS (Barranca)', auditor: 'Sin Direccionamiento', auditorCM: 'Por asignar', alias: 'SAN JOSE BARRANCA' },
+      { city: 'BARRANCABERMEJA', name: 'Salud Vital de Colombia IPS', auditor: 'Sin Direccionamiento', auditorCM: 'Por asignar', alias: 'SALUD VITAL' },
+      { city: 'SAN GIL', name: 'ESE Hospital Regional San Gil', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Wendy Quiroga Merchan', alias: 'REGIONAL SAN GIL' },
+      { city: 'SAN GIL', name: 'Clínica Santa Cruz de la Loma S.A.', auditor: 'Sin Cobertura Auditoría (No Red)', auditorCM: 'No Red', alias: 'SANTA CRUZ DE LA LOMA' },
+      { city: 'SOCORRO', name: 'ESE Hospital Regional Manuela Beltrán', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Wendy Quiroga Merchan', alias: 'MANUELA BELTRAN' },
+      { city: 'VÉLEZ', name: 'ESE Hospital Regional de Vélez', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Wendy Quiroga Merchan', alias: 'REGIONAL DE VELEZ' },
+      { city: 'MÁLAGA', name: 'ESE Hospital Regional de García Rovira', auditor: 'Leidy Mayerly Calderon Ortiz', auditorCM: 'Cuentas Médicas Provincia', alias: 'GARCIA ROVIRA' },
+      { city: 'AGUACHICA', name: 'Clínica Alta Complejidad de Aguachica SAS', auditor: 'Lilibeth Paola Meza Jimenez', auditorCM: 'Lilibeth Paola Meza Jimenez', alias: 'ALTA COMPLEJIDAD DE AGUACHICA' },
+      { city: 'AGUACHICA', name: 'Clínica de Especialistas María Auxiliadora S.A.S.', auditor: 'Lilibeth Paola Meza Jimenez', auditorCM: 'Lilibeth Paola Meza Jimenez', alias: 'MARIA AUXILIADORA' },
+      { city: 'AGUACHICA', name: 'ESE Hospital José David Padilla Villafañe', auditor: 'Lilibeth Paola Meza Jimenez', auditorCM: 'Lilibeth Paola Meza Jimenez', alias: 'PADILLA VILLAFAÑE' },
+      { city: 'AGUACHICA', name: 'Unidad Mental Sanate IPS SAS', auditor: 'Lilibeth Paola Meza Jimenez', auditorCM: 'Lilibeth Paola Meza Jimenez', alias: 'SANATE' },
+      { city: 'ARAUCA', name: 'ESE Hospital San Vicente de Arauca', auditor: 'Karem Marcela Rivera Rojas', auditorCM: 'Cuentas Médicas Arauca', alias: 'SAN VICENTE DE ARAUCA' },
+      { city: 'ARAUCA', name: 'Salud Mental de Arauca IPS SAS', auditor: 'Karem Marcela Rivera Rojas', auditorCM: 'Cuentas Médicas Arauca', alias: 'SALUD MENTAL DE ARAUCA' },
+      { city: 'ARAUCA', name: 'ESE Moreno y Clavijo', auditor: 'Karem Marcela Rivera Rojas', auditorCM: 'Cuentas Médicas Arauca', alias: 'MORENO Y CLAVIJO' },
+      { city: 'ARAUCA', name: 'Hospital del Sarare ESE', auditor: 'Karem Marcela Rivera Rojas', auditorCM: 'Cuentas Médicas Arauca', alias: 'SARARE' },
+      { city: 'CÚCUTA', name: 'Clínica Norte S.A.', auditor: 'Marleny Ruiz Angarita', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'CLINICA NORTE' },
+      { city: 'CÚCUTA', name: 'Clínica Santa Ana S.A.', auditor: 'Marleny Ruiz Angarita', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'SANTA ANA' },
+      { city: 'CÚCUTA', name: 'ESE Hospital Mental Rudesindo Soto', auditor: 'Marleny Ruiz Angarita', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'RUDESINDO SOTO' },
+      { city: 'CÚCUTA', name: 'Medical Duarte ZF SAS', auditor: 'Auditor Modelo Cúcuta', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'MEDICAL DUARTE' },
+      { city: 'CÚCUTA', name: 'Clínica Médico Quirúrgica S.A. Sede 1', auditor: 'Auditor Modelo Cúcuta', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'MEDICO QUIRURGICA' },
+      { city: 'CÚCUTA', name: 'Clínica San José de Cúcuta S.A.', auditor: 'Auditor Modelo Cúcuta', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'SAN JOSE DE CUCUTA' },
+      { city: 'CÚCUTA', name: 'ESE Hospital Universitario Erasmo Meoz', auditor: 'Auditor Modelo Cúcuta', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'ERASMO MEOZ' },
+      { city: 'CÚCUTA', name: 'UCIs de Colombia S.A.S.', auditor: 'Auditor Modelo Cúcuta', auditorCM: 'Cuentas Médicas Cúcuta', alias: 'UCIS DE COLOMBIA' },
+      { city: 'PAMPLONA', name: 'Hospiclinic IPS Pamplona', auditor: 'Leidy Mayerly Calderon Ortiz', auditorCM: 'Cuentas Médicas Pamplona', alias: 'HOSPICLINIC' },
+      { city: 'PAMPLONA', name: 'Hospital San Juan de Dios Pamplona', auditor: 'Leidy Mayerly Calderon Ortiz', auditorCM: 'Cuentas Médicas Pamplona', alias: 'SAN JUAN DE DIOS PAMPLONA' },
+      { city: 'OCAÑA', name: 'Centro de Atención Neuropsiquiátrico de Ocaña S.A.S.', auditor: 'Yoinis Maollis Luquetta Castillo', auditorCM: 'Yoinis Maollis Luquetta Castillo', alias: 'NEUROPSIQUIATRICO DE OCAÑA' },
+      { city: 'OCAÑA', name: 'Clínica y Droguería Ntra Sra de Torcoroma SAS', auditor: 'Yoinis Maollis Luquetta Castillo', auditorCM: 'Yoinis Maollis Luquetta Castillo', alias: 'TORCOROMA' },
+      { city: 'OCAÑA', name: 'ESE Hospital Emiro Quintero Cañizares', auditor: 'Yoinis Maollis Luquetta Castillo', auditorCM: 'Yoinis Maollis Luquetta Castillo', alias: 'EMIRO QUINTERO' }
+    ];
+
+    function buildNationalClinicsDirectory() {
+      const list = [];
+      let counter = 1;
+
+      // 1. Load exact Regional Bucaramanga list from attached Excel
+      BUCARAMANGA_OFFICIAL_IPS.forEach(item => {
+        list.push({
+          id: `ips_buc_${counter++}`,
+          regional: 'Bucaramanga',
+          city: item.city,
+          name: item.name,
+          auditor: item.auditor,
+          auditorCM: item.auditorCM,
+          auditorEmail: `${normalizeKey(item.auditor).toLowerCase().replace(/\s+/g, '.').replace(/[^a-z.]/g, '')}@entidad.com`,
+          alias: item.alias
+        });
+      });
+
+      // 2. Remaining National Regionales to complete the ~265 IPS network
+      const otherRegionalesSeed = {
         'Bogotá': {
           auditors: [
             { name: 'Auditor Bogotá Norte', email: 'auditoria.bognorte@entidad.com' },
@@ -1521,29 +1597,6 @@
             'Hospital San Rafael de Girardot', 'Clínica San Sebastián Girardot', 'Clínica Medical Proinfo',
             'Clínica Los Cobos Medical Center', 'Clínica Nueva Bogotá', 'Hospital Meissen',
             'Hospital Vista Hermosa', 'Clínica Nogales Norte', 'Hospital San Blas', 'Clínica Corpas Suba'
-          ]
-        },
-        'Bucaramanga': {
-          auditors: [
-            { name: 'Auditor Santander Metropolitano', email: 'auditoria.bucaramanga@entidad.com' },
-            { name: 'Auditor Provincia Santander', email: 'auditoria.santander@entidad.com' }
-          ],
-          cities: ['FLORIDABLANCA', 'PIEDECUESTA', 'BUCARAMANGA', 'BARRANCABERMEJA', 'SAN GIL', 'SOCORRO', 'MÁLAGA', 'GIRÓN'],
-          institutions: [
-            'Fundación Cardiovascular de Colombia', 'Hospital Internacional de Colombia', 'Clínica San Luis',
-            'Clínica Urgencias Bucaramanga', 'Clínica FOSCAL', 'Clínica FOSCAL Internacional',
-            'Clínica Chicamocha', 'Hospital Universitario de Santander', 'Clínica Comuneros',
-            'Clínica Metropolitana', 'Clínica Materno Infantil San Luis', 'Hospital Local del Norte',
-            'Clínica La Magdalena', 'Hospital Regional del Magdalena Medio', 'Clínica San Nicolás Barranca',
-            'Hospital Regional de San Gil', 'Clínica Santa Cruz de la Loma', 'Hospital Regional Manuela Beltrán',
-            'Hospital Regional de Málaga', 'Clínica Piedecuesta', 'Clínica Girón',
-            'Hospital San Juan de Dios Floridablanca', 'Clínica La Riviera', 'Instituto del Corazón Bucaramanga',
-            'Clínica Los Andes Bucaramanga', 'Clínica Bucaramanga', 'Hospital San Antonio de Padua',
-            'Clínica Especializada del Oriente', 'Policlínica de Barrancabermeja', 'Clínica Reina Lucía',
-            'Hospital Integrado San Roque', 'Clínica Santa Teresa', 'Centro Médico Carlos Ardila Lülle',
-            'Clínica de Urgencias Floridablanca', 'Hospital San Juan de Dios Lebrija', 'Clínica San Pablo Barranca',
-            'Hospital San Juan de Dios Vélez', 'Hospital Integrado Sabana de Torres', 'Clínica Piedecuesta Norte',
-            'Clínica Oriente Bucaramanga', 'Hospital Local Piedecuesta'
           ]
         },
         'Barranquilla': {
@@ -1620,33 +1673,31 @@
         },
         'Centro Oriente': {
           auditors: [
-            { name: 'Auditor Norte de Santander y Arauca', email: 'auditoria.cucuta@entidad.com' },
-            { name: 'Auditor Boyacá y Meta', email: 'auditoria.boyacameta@entidad.com' },
+            { name: 'Auditor Boyacá y Casanare', email: 'auditoria.boyaca@entidad.com' },
+            { name: 'Auditor Meta y Orinoquía', email: 'auditoria.meta@entidad.com' },
             { name: 'Auditor Tolima y Huila', email: 'auditoria.tolimahuila@entidad.com' }
           ],
-          cities: ['CÚCUTA', 'OCAÑA', 'PAMPLONA', 'ARAUCA', 'SARAVENA', 'AGUACHICA', 'TUNJA', 'DUITAMA', 'SOGAMOSO', 'VILLAVICENCIO', 'YOPAL', 'IBAGUÉ', 'NEIVA'],
+          cities: ['TUNJA', 'DUITAMA', 'SOGAMOSO', 'CHIQUINQUIRÁ', 'VILLAVICENCIO', 'YOPAL', 'IBAGUÉ', 'NEIVA', 'PITALITO', 'GARZÓN'],
           institutions: [
-            'Medical Duarte ZF SAS', 'Clínica Santa Ana', 'Clínica Médico Quirúrgica', 'Clínica San José de Cúcuta',
-            'Hospital Universitario Erasmo Meoz', 'Clínica Norte Cúcuta', 'Clínica Los Andes Cúcuta',
-            'Hospital Emiro Cañizares', 'Clínica Nuestra Señora de Torcoroma', 'Hospital San Juan de Dios Pamplona',
-            'Hospital San Vicente Arauca', 'Hospital del Sarare', 'Clínica de Especialistas María Auxiliadora',
-            'Hospital Regional José David Padilla Villafañe', 'Hospital Universitario San Rafael Tunja', 'Clínica Medilaser Tunja',
-            'Hospital Regional de Duitama', 'Hospital Regional de Sogamoso', 'Clínica El Laguito Sogamoso',
-            'Hospital Departamental de Villavicencio', 'Clínica Meta', 'Clínica Primavera Villavicencio',
-            'Clínica Marta Villavicencio', 'Hospital Regional de la Orinoquía Yopal', 'Clínica Casanare',
-            'Hospital Federico Lleras Acosta Ibagué', 'Clínica Tolima', 'Clínica Medicadiz',
-            'Clínica Avidanti Ibagué', 'Hospital Universitario Hernando Moncaleano Neiva', 'Clínica Medilaser Neiva',
-            'Clínica Uros Neiva', 'Clínica Belo Horizonte', 'Hospital San Antonio de Pitalito',
-            'Clínica Reina Isabel', 'Clínica Santa Isabel Hunzahúa', 'Clínica San Sebastián Cúcuta',
-            'Clínica Urgencias La Merced Cúcuta', 'Hospital Regional Chiquinquirá', 'Clínica Corporación Mi IPS',
-            'Hospital San Vicente de Paúl Garzón', 'Clínica Sharon Ibagué'
+            'Hospital Universitario San Rafael Tunja', 'Clínica Medilaser Tunja', 'Hospital Regional de Duitama',
+            'Hospital Regional de Sogamoso', 'Clínica El Laguito Sogamoso', 'Hospital Departamental de Villavicencio',
+            'Clínica Meta', 'Clínica Primavera Villavicencio', 'Clínica Marta Villavicencio',
+            'Hospital Regional de la Orinoquía Yopal', 'Clínica Casanare', 'Hospital Federico Lleras Acosta Ibagué',
+            'Clínica Tolima', 'Clínica Medicadiz', 'Clínica Avidanti Ibagué',
+            'Hospital Universitario Hernando Moncaleano Neiva', 'Clínica Medilaser Neiva', 'Clínica Uros Neiva',
+            'Clínica Belo Horizonte', 'Hospital San Antonio de Pitalito', 'Clínica Reina Isabel',
+            'Clínica Santa Isabel Hunzahúa', 'Hospital Regional Chiquinquirá', 'Clínica Corporación Mi IPS',
+            'Hospital San Vicente de Paúl Garzón', 'Clínica Sharon Ibagué', 'Clínica Los Andes Tunja',
+            'Clínica Especialistas Sogamoso', 'Clínica Servimédicos Villavicencio', 'Clínica Nuestra Ibagué',
+            'Clínica Emcosalud Neiva', 'Hospital Regional de Moniquirá', 'Clínica Boyacá Duitama',
+            'Hospital Local de Acacías', 'Clínica Saludcoop Villavicencio', 'Hospital San José del Guaviare',
+            'Hospital Departamental María Inmaculada', 'Clínica Medilaser Florencia', 'Hospital San Rafael Espinal',
+            'Hospital Reina Sofía de España Lérida', 'Clínica Las Victorias Neiva', 'Hospital Departamental San Vicente'
           ]
         }
       };
 
-      const list = [];
-      let counter = 1;
-      Object.entries(seed).forEach(([regional, data]) => {
+      Object.entries(otherRegionalesSeed).forEach(([regional, data]) => {
         data.institutions.forEach((instName, idx) => {
           let matchedCity = data.cities.find(c =>
             instName.toUpperCase().includes(c.replace(' D.C.', ''))
@@ -1656,20 +1707,22 @@
           }
           const auditorObj = data.auditors[idx % data.auditors.length];
           list.push({
-            id: `ips_${counter++}`,
+            id: `ips_nat_${counter++}`,
             regional,
             city: matchedCity,
             name: instName,
             auditor: auditorObj.name,
+            auditorCM: 'Cuentas Médicas Regional',
             auditorEmail: auditorObj.email,
             alias: ''
           });
         });
       });
+
       return list;
     }
 
-    const DEFAULT_CLINICS = buildNational261Clinics();
+    const DEFAULT_CLINICS = buildNationalClinicsDirectory();
 
     const DEFAULT_G1_CODES = [
       'J189', 'J180', 'J181', 'J188', 'J159', 'J13', 'J14',
@@ -1690,7 +1743,8 @@
       'S720', 'S721', 'S722', 'S723', 'S724', 'S727', 'S728', 'S729'
     ];
 
-    let clinics = JSON.parse(localStorage.getItem('censos_clinics_261_v2')) || [...DEFAULT_CLINICS];
+    // New storage key v3 to automatically load updated Bucaramanga Auditors
+    let clinics = JSON.parse(localStorage.getItem('censos_clinics_265_v3')) || [...DEFAULT_CLINICS];
     let g1Codes = JSON.parse(localStorage.getItem('censos_g1_v1')) || [...DEFAULT_G1_CODES];
     let g2Codes = JSON.parse(localStorage.getItem('censos_g2_v1')) || [...DEFAULT_G2_CODES];
 
@@ -1722,6 +1776,8 @@
     function updateHeaderCounts() {
       document.getElementById('cieCountLabel').textContent = g1Codes.length + g2Codes.length;
       document.getElementById('headerIpsCount').textContent = clinics.length;
+      const modalHeaderCount = document.getElementById('modalIpsTotalHeader');
+      if (modalHeaderCount) modalHeaderCount.textContent = clinics.length;
     }
 
     function renderRegionalTabs() {
@@ -1819,7 +1875,8 @@
           return c.name.toLowerCase().includes(query) ||
                  c.city.toLowerCase().includes(query) ||
                  c.regional.toLowerCase().includes(query) ||
-                 (c.auditor || '').toLowerCase().includes(query);
+                 (c.auditor || '').toLowerCase().includes(query) ||
+                 (c.auditorCM || '').toLowerCase().includes(query);
         }
         return true;
       });
@@ -1883,7 +1940,10 @@
                 ${hasFiles ? `<span class="tag-cases">${matchedCount} pac</span>` : ''}
               </div>
               <h3 class="clinic-name" title="${clinic.name}">${clinic.name}</h3>
-              <div class="clinic-auditor-tag">👤 ${clinic.auditor || 'Auditor por asignar'}</div>
+              <div class="clinic-auditor-tag">
+                <div>👤 Conc: <strong>${clinic.auditor || 'Por asignar'}</strong></div>
+                ${clinic.auditorCM ? `<div class="clinic-auditor-sub">📋 CM: ${clinic.auditorCM}</div>` : ''}
+              </div>
             </div>
 
             <div>
@@ -1912,7 +1972,7 @@
       btn.textContent = gridCollapsed ? 'Expandir' : 'Contraer';
     }
 
-    // BULK DROPZONE HANDLERS (MATCHING 261 IPS BY FILENAME OR HEADER)
+    // BULK DROPZONE HANDLERS
     function handleBulkDragOver(e) {
       e.preventDefault();
       document.getElementById('bulkDropzone').classList.add('drag-over');
@@ -1940,10 +2000,10 @@
 
     function matchClinicFromFileAndRows(fileName, rows) {
       const cleanFile = normalizeKey(fileName.replace(/\.[^/.]+$/, ''));
-      const headerSample = rows.slice(0, 3).map(r => normalizeKey(Object.values(r).join(' '))).join(' ');
+      const headerSample = rows.slice(0, 4).map(r => normalizeKey(Object.values(r).join(' '))).join(' ');
       const searchCorpus = `${cleanFile} ${headerSample}`;
 
-      const stopWords = new Set(['CLINICA', 'HOSPITAL', 'UNIVERSITARIO', 'FUNDACION', 'CENTRO', 'MEDICO', 'REGIONAL', 'SAN', 'SANTA', 'DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'SAS', 'IPS', 'CENSO', 'URGENCIAS', 'HOSPITALIZACION']);
+      const stopWords = new Set(['CLINICA', 'HOSPITAL', 'UNIVERSITARIO', 'FUNDACION', 'CENTRO', 'MEDICO', 'REGIONAL', 'SAN', 'SANTA', 'DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'SAS', 'IPS', 'CENSO', 'URGENCIAS', 'HOSPITALIZACION', 'COLOMBIA']);
 
       let bestClinic = null;
       let bestScore = 0;
@@ -1959,7 +2019,7 @@
         if (searchCorpus.includes(normName)) {
           score += 90;
         } else {
-          const tokens = normName.split(/[\s\-_.,]+/).filter(t => t.length >= 4 && !stopWords.has(t));
+          const tokens = normName.split(/[\s\-_.,()]+/).filter(t => t.length >= 4 && !stopWords.has(t));
           let matchedTokens = 0;
           tokens.forEach(tok => {
             if (cleanFile.includes(tok)) matchedTokens += 2;
@@ -1981,7 +2041,6 @@
 
     async function processBulkFiles(files) {
       let matchedFilesCount = 0;
-      let unmatchedNames = [];
 
       for (const file of files) {
         const ext = file.name.split('.').pop().toLowerCase();
@@ -1997,8 +2056,7 @@
 
           let targetClinic = matchClinicFromFileAndRows(file.name, extractedRows);
           if (!targetClinic) {
-            // Fallback: if a specific regional is selected, assign to a general/unassigned slot or create one
-            const fallbackReg = selectedRegional !== 'Todas' ? selectedRegional : 'Centro Oriente';
+            const fallbackReg = selectedRegional !== 'Todas' ? selectedRegional : 'Bucaramanga';
             const fallbackCity = selectedCity || 'POR CLASIFICAR';
             const cleanBaseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
             const newId = 'ips_auto_' + normalizeKey(cleanBaseName).replace(/\s+/g, '_').slice(0, 25);
@@ -2011,12 +2069,12 @@
                 city: fallbackCity,
                 name: cleanBaseName,
                 auditor: `Auditor ${fallbackReg}`,
+                auditorCM: 'Cuentas Médicas',
                 auditorEmail: 'auditoria.nacional@entidad.com',
                 alias: ''
               };
               clinics.unshift(targetClinic);
             }
-            unmatchedNames.push(file.name);
           }
 
           if (!clinicUploads[targetClinic.id]) {
@@ -2106,6 +2164,7 @@
       showToast(`Censo cargado: ${clinic ? clinic.name : clinicId}`);
     }
 
+    // FIXED: Smart Spreadsheet Header Detection (handles HIC logo in rows 1-5 + headers on row 6 + section banners)
     function parseSpreadsheetFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2114,25 +2173,59 @@
             const data = new Uint8Array(e.target.result);
             const workbook = XLSX.read(data, { type: 'array' });
             let allRows = [];
+
             workbook.SheetNames.forEach(sheetName => {
               const sheet = workbook.Sheets[sheetName];
-              // Auto-detect header row if there are title rows above headers
               const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+              if (!rawMatrix || rawMatrix.length === 0) return;
+
               let headerRowIndex = 0;
-              for (let i = 0; i < Math.min(12, rawMatrix.length); i++) {
-                const rowStr = normalizeKey((rawMatrix[i] || []).join(' '));
-                if (
-                  (rowStr.includes('PACIENTE') || rowStr.includes('NOMBRE')) &&
-                  (rowStr.includes('DIAGNOSTICO') || rowStr.includes('CIE') || rowStr.includes('CAMA') || rowStr.includes('ID'))
-                ) {
+              let bestHeaderScore = -1;
+
+              for (let i = 0; i < Math.min(20, rawMatrix.length); i++) {
+                const cells = (rawMatrix[i] || []).map(c => normalizeKey(c)).filter(Boolean);
+                if (cells.length < 3) continue;
+
+                let score = 0;
+                const headerTokens = ['PACIENTE', 'NOMBRE', 'DOCUMENTO', 'IDENTIFICACION', 'ID', 'CAMA', 'ATENCION', 'DIAGNOSTICO', 'CIE10', 'CIE', 'EDAD', 'INGRESO', 'ESTANCIA', 'REGIMEN', 'SERVICIO', 'ESTACION'];
+                cells.forEach(cell => {
+                  if (headerTokens.some(t => cell === t || cell.includes(t))) {
+                    score += 2;
+                  }
+                });
+
+                if (score > bestHeaderScore) {
+                  bestHeaderScore = score;
                   headerRowIndex = i;
-                  break;
                 }
               }
 
-              const jsonRows = XLSX.utils.sheet_to_json(sheet, { range: headerRowIndex, defval: '' });
-              jsonRows.forEach(row => allRows.push({ ...row, __sheetName: sheetName }));
+              const headers = (rawMatrix[headerRowIndex] || []).map((h, colIdx) => {
+                const clean = String(h || '').trim();
+                return clean || `COL_${colIdx}`;
+              });
+
+              let currentSectionBanner = '';
+
+              for (let r = headerRowIndex + 1; r < rawMatrix.length; r++) {
+                const rowArr = rawMatrix[r] || [];
+                const nonEmptyCells = rowArr.filter(v => String(v || '').trim() !== '');
+                if (nonEmptyCells.length === 0) continue;
+
+                // Detect section subheader rows like "Emergencia Y Trauma Hic General - Total Pacientes: 18"
+                if (nonEmptyCells.length <= 2 && String(nonEmptyCells[0]).toUpperCase().includes('TOTAL PACIENTES')) {
+                  currentSectionBanner = String(nonEmptyCells[0]).split('-')[0].trim();
+                  continue;
+                }
+
+                const rowObj = { __sheetName: sheetName, __sectionBanner: currentSectionBanner };
+                headers.forEach((hName, colIdx) => {
+                  rowObj[hName] = rowArr[colIdx] !== undefined ? rowArr[colIdx] : '';
+                });
+                allRows.push(rowObj);
+              }
             });
+
             resolve(allRows);
           } catch (error) {
             reject(error);
@@ -2170,15 +2263,19 @@
         .trim();
     }
 
-    function findField(row, candidates) {
-      const keys = Object.keys(row);
+    function findField(row, candidates, excludeSubstrings = []) {
+      const keys = Object.keys(row).filter(k => !k.startsWith('__'));
       for (const candidate of candidates) {
         const exact = keys.find(k => normalizeKey(k) === candidate);
-        if (exact && row[exact] !== '') return String(row[exact]).trim();
+        if (exact && String(row[exact]).trim() !== '') return String(row[exact]).trim();
       }
       for (const candidate of candidates) {
-        const partial = keys.find(k => normalizeKey(k).includes(candidate));
-        if (partial && row[partial] !== '') return String(row[partial]).trim();
+        const partial = keys.find(k => {
+          const nk = normalizeKey(k);
+          if (excludeSubstrings.some(ex => nk.includes(ex))) return false;
+          return nk.includes(candidate);
+        });
+        if (partial && String(row[partial]).trim() !== '') return String(row[partial]).trim();
       }
       return '';
     }
@@ -2189,7 +2286,6 @@
         'DIAGNOSTICO_PRINCIPAL', 'DX_PRINCIPAL', 'COD_DX', 'DX', 'DIAGNOSTICO', 'CIE'
       ]);
       const fullText = rawCode || Object.values(row).join(' ');
-      // Captures C20X, J189, N390, I500, etc.
       const matches = fullText.toUpperCase().match(/\b([A-Z]\d{2,3}[A-Z0-9]?)\b/g);
       return matches ? [...new Set(matches)] : [];
     }
@@ -2214,9 +2310,9 @@
     function detectServiceCategory(row, fileName, sheetName) {
       const raw = normalizeKey(
         findField(row, ['ESTACION', 'SERVICIO', 'UNIDAD', 'AMBITO', 'AREA', 'TIPO_ATENCION', 'UBICACION']) +
-        ' ' + (sheetName || '') + ' ' + (fileName || '')
+        ' ' + (row.__sectionBanner || '') + ' ' + (sheetName || '') + ' ' + (fileName || '')
       );
-      if (raw.includes('URG') && !raw.includes('HOSP')) return 'URG';
+      if ((raw.includes('URG') || raw.includes('EMERGENCIA')) && !raw.includes('HOSP')) return 'URG';
       if (
         raw.includes('HOSP') || raw.includes('PISO') || raw.includes('HABITACION') ||
         raw.includes('UCI') || raw.includes('INTERNACION') || raw.includes('QUIRURG') || raw.includes('CIRUGIA')
@@ -2226,25 +2322,24 @@
       return 'URG';
     }
 
-    // FIXED: Accurately parses "1dias 10hrs 32min", "18hrs 20min", "12/12/26", or plain numbers
     function parseStayDays(rawStay, rawAdmissionDate) {
       if (rawStay !== '' && rawStay !== null && rawStay !== undefined) {
         const text = String(rawStay).trim().toLowerCase();
 
-        // 1. Compound format like "1dias 10hrs 32min" or "3 días 4 horas"
+        // 1. Compound format like "1dias 10hrs 32min"
         const daysMatch = text.match(/(\d+(?:[.,]\d+)?)\s*d[ií]a/);
         if (daysMatch) {
           return Math.max(0, Math.round(parseFloat(daysMatch[1].replace(',', '.'))));
         }
 
-        // 2. Hours only like "18hrs 20min" -> floor(hrs / 24)
+        // 2. Hours only like "18hrs 20min"
         const hoursMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:hr|hora)/);
         if (hoursMatch) {
           const hrs = parseFloat(hoursMatch[1].replace(',', '.'));
           return Math.floor(hrs / 24);
         }
 
-        // 3. Clean number like "4" or "4.5"
+        // 3. Clean number like "1", "3", "5"
         if (/^\d+(?:[.,]\d+)?$/.test(text)) {
           return Math.max(0, Math.round(parseFloat(text.replace(',', '.'))));
         }
@@ -2291,7 +2386,7 @@
     function isExcludedPlan(row) {
       if (!document.getElementById('excludePlanToggle').checked) return false;
       const planText = normalizeKey(
-        findField(row, ['TERCERO', 'PLAN', 'REGIMEN', 'CONTRATO', 'ENTIDAD', 'ASEGURADORA', 'PRODUCTO', 'TIPO_PLAN']) +
+        findField(row, ['REGIMEN', 'TERCERO', 'PLAN', 'CONTRATO', 'ENTIDAD', 'ASEGURADORA', 'PRODUCTO', 'TIPO_PLAN']) +
         ' ' + (row.RAW_TEXT || '')
       );
       const excluded = ['PREPAGADA', 'COLSANITAS', 'MEDISANITAS', 'COMPLEMENTARIO', 'PAC', 'POLIZA', 'PARTICULAR'];
@@ -2305,10 +2400,11 @@
       Object.entries(clinicUploads).forEach(([clinicId, data]) => {
         const clinic = clinics.find(c => c.id === clinicId) || {
           id: clinicId,
-          regional: 'Centro Oriente',
+          regional: 'Bucaramanga',
           city: 'NACIONAL',
           name: clinicId,
-          auditor: 'Auditor Nacional',
+          auditor: 'Auditor Asignado',
+          auditorCM: '',
           auditorEmail: 'auditoria@entidad.com'
         };
 
@@ -2326,11 +2422,17 @@
               ? `${match.group}${serviceCat === 'URG' ? 'A' : 'B'}`
               : 'OTROS';
 
-            const doc = findField(row, ['ID', 'IDENTIFICACION', 'DOCUMENTO', 'CEDULA', 'NUMERO_DOCUMENTO', 'DOC', 'HISTORIA']) || `SIN-ID-${idx + 1}`;
-            const patient = findField(row, ['PACIENTE', 'NOMBRE', 'NOMBRE_COMPLETO', 'USUARIO', 'AFILIADO']) || (row.RAW_TEXT ? row.RAW_TEXT.slice(0, 45) : 'Paciente registrado');
+            // Avoid matching "Tipo Documento" when searching for "Documento"
+            const docType = findField(row, ['TIPO DOCUMENTO', 'TIPO_DOCUMENTO', 'TIPODOC']);
+            const rawDoc = findField(row, ['DOCUMENTO', 'NUMERO_DOCUMENTO', 'IDENTIFICACION', 'ID', 'CEDULA', 'DOC', 'HISTORIA'], ['TIPO']) || `SIN-ID-${idx + 1}`;
+            const doc = docType && !rawDoc.toUpperCase().startsWith(docType.toUpperCase())
+              ? `${docType} ${rawDoc}`
+              : rawDoc;
+
+            const patient = findField(row, ['PACIENTE', 'NOMBRE_PACIENTE', 'NOMBRE_COMPLETO', 'NOMBRE', 'USUARIO', 'AFILIADO'], ['DIAGNOSTICO']) || (row.RAW_TEXT ? row.RAW_TEXT.slice(0, 45) : 'Paciente registrado');
             const age = findField(row, ['EDAD', 'ANOS']) || '-';
 
-            const serviceLabel = findField(row, ['ESTACION', 'SERVICIO', 'UNIDAD', 'AREA', 'PABELLON']) || (serviceCat === 'URG' ? 'Urgencias Adultos' : 'Hospitalización General');
+            const serviceLabel = findField(row, ['ESTACION', 'SERVICIO', 'UNIDAD', 'AREA', 'PABELLON']) || row.__sectionBanner || (serviceCat === 'URG' ? 'Urgencias / Emergencia' : 'Hospitalización General');
             let floorLabel = findField(row, ['PISO', 'TORRE', 'NIVEL', 'ALA']);
             let bedLabel = findField(row, ['CAMA', 'UBICACION', 'HABITACION', 'BOX', 'CUBICULO']);
 
@@ -2341,8 +2443,8 @@
             if (!floorLabel) floorLabel = serviceCat === 'URG' ? 'Piso 1 · Urgencias' : 'Piso General';
             if (!bedLabel) bedLabel = serviceCat === 'URG' ? 'Observación' : 'Sin cama';
 
-            const rawStay = findField(row, ['TIEMPO HOSP', 'TIEMPO_HOSP', 'DIAS_ESTANCIA', 'ESTANCIA', 'DIAS', 'PERMANENCIA']);
-            const rawAdmission = findField(row, ['INGRESO', 'FECHA_INGRESO', 'F_INGRESO']);
+            const rawStay = findField(row, ['NO. DIAS ESTANCIA', 'NO DIAS ESTANCIA', 'TIEMPO HOSP', 'TIEMPO_HOSP', 'DIAS_ESTANCIA', 'ESTANCIA', 'DIAS', 'PERMANENCIA']);
+            const rawAdmission = findField(row, ['FECHA INGRESO', 'INGRESO', 'F_INGRESO']);
             const stayDays = parseStayDays(rawStay, rawAdmission);
             const stayBand = getStayBand(stayDays);
 
@@ -2357,7 +2459,8 @@
               regional: clinic.regional,
               city: clinic.city,
               clinicName: clinic.name,
-              auditor: clinic.auditor || 'Auditor Nacional',
+              auditor: clinic.auditor || 'Auditor Asignado',
+              auditorCM: clinic.auditorCM || '',
               auditorEmail: clinic.auditorEmail || 'auditoria@entidad.com',
               doc,
               patient,
@@ -2476,7 +2579,7 @@
       const s = normalizeKey(serviceLabel);
       if (s.includes('UCI') || s.includes('CUIDADO INTENSIVO') || s.includes('REANIMACION')) return 'srv-uci';
       if (s.includes('QUIRURG') || s.includes('CIRUGIA') || s.includes('ORTOPEDIA')) return 'srv-qx';
-      if (s.includes('URG')) return 'srv-urg';
+      if (s.includes('URG') || s.includes('EMERGENCIA')) return 'srv-urg';
       return 'srv-hosp';
     }
 
@@ -2547,7 +2650,10 @@
               </div>
               <div style="font-weight:700;color:#0f172a;">${r.clinicName}</div>
             </td>
-            <td style="font-size:11px;font-weight:600;color:#475569;">${r.auditor}</td>
+            <td>
+              <div style="font-size:11px;font-weight:700;color:#1e293b;">${r.auditor}</div>
+              ${r.auditorCM ? `<div style="font-size:10px;color:#64748b;">CM: ${r.auditorCM}</div>` : ''}
+            </td>
             <td style="font-family:monospace;white-space:nowrap;font-weight:600;">${r.doc}</td>
             <td>
               <div style="font-weight:700;color:#0f172a;">${r.patient}</div>
@@ -2579,7 +2685,7 @@
       }).join('');
     }
 
-    // AUDITOR DISPATCH MODULE (EMAIL + WHATSAPP/TEAMS + INDIVIDUAL EXCEL)
+    // AUDITOR DISPATCH MODULE
     function buildAuditorSummaryText(auditorName, auditorClinics, auditorRecords) {
       const today = new Date().toLocaleDateString('es-CO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       const loadedClinics = auditorClinics.filter(c => clinicUploads[c.id]?.files?.length > 0);
@@ -2647,7 +2753,14 @@
         auditorsMap[key].clinics.push(c);
       });
 
-      const auditorList = Object.values(auditorsMap);
+      // Sort so auditors with loaded records appear at the top
+      const auditorList = Object.values(auditorsMap).sort((a, b) => {
+        const aIds = new Set(a.clinics.map(c => c.id));
+        const bIds = new Set(b.clinics.map(c => c.id));
+        const aCount = classifiedRecords.filter(r => aIds.has(r.clinicId)).length;
+        const bCount = classifiedRecords.filter(r => bIds.has(r.clinicId)).length;
+        return bCount - aCount;
+      });
 
       body.innerHTML = auditorList.map((aud, idx) => {
         const clinicIds = new Set(aud.clinics.map(c => c.id));
@@ -2664,9 +2777,11 @@
               <div>
                 <div style="font-size:13px;font-weight:800;color:#0f172a;">👤 ${aud.name}</div>
                 <div style="font-size:11px;color:#64748b;">
-                  Correo: <strong>${aud.email || 'No configurado'}</strong> ·
-                  IPS cargadas: <strong>${loadedCount}/${aud.clinics.length}</strong> ·
-                  Pacientes: <strong style="color:#0369a1;">${audRecords.length}</strong>
+                  IPS asignadas: <strong>${aud.clinics.map(c => c.name).join(', ')}</strong>
+                </div>
+                <div style="font-size:11px;color:#475569;margin-top:2px;">
+                  Censos cargados: <strong>${loadedCount}/${aud.clinics.length}</strong> ·
+                  Pacientes priorizados: <strong style="color:#0369a1;">${audRecords.length}</strong>
                 </div>
               </div>
 
@@ -2675,10 +2790,10 @@
                   Abrir en Correo
                 </a>
                 <button onclick="copyAuditorText('audMsg-${idx}')" class="btn btn-white">
-                  Copiar Mensaje (WhatsApp/Teams)
+                  Copiar Mensaje
                 </button>
                 <button onclick="exportAuditorExcel('${aud.name.replace(/'/g, "\\'")}')" class="btn btn-emerald">
-                  Excel del Auditor
+                  Excel Auditor
                 </button>
               </div>
             </div>
@@ -2699,7 +2814,7 @@
       const el = document.getElementById(textareaId);
       if (!el) return;
       navigator.clipboard.writeText(el.value);
-      showToast('Mensaje copiado al portapapeles para enviar por correo o WhatsApp');
+      showToast('Mensaje copiado al portapapeles');
     }
 
     function exportAuditorExcel(auditorName) {
@@ -2718,6 +2833,7 @@
         REGIONAL: r.regional,
         CIUDAD: r.city,
         IPS: r.clinicName,
+        AUDITOR: r.auditor,
         IDENTIFICACION: r.doc,
         PACIENTE: r.patient,
         EDAD: r.age,
@@ -2793,6 +2909,7 @@
             CIUDAD: r.city,
             IPS: r.clinicName,
             AUDITOR: r.auditor,
+            AUDITOR_CUENTAS_MEDICAS: r.auditorCM,
             IDENTIFICACION: r.doc,
             PACIENTE: r.patient,
             EDAD: r.age,
@@ -2832,13 +2949,13 @@
       XLSX.utils.book_append_sheet(wb, wsSummary, 'RESUMEN_REGIONAL_IPS');
 
       const today = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `Censo_Nacional_261_IPS_${today}.xlsx`);
+      XLSX.writeFile(wb, `Censo_Nacional_Auditores_${today}.xlsx`);
       showToast('Excel descargado con Estancias, Piso, Cama y Auditores');
     }
 
     // IPS MASTER DIRECTORY MODAL
     function openIpsMasterModal() {
-      document.getElementById('modalIpsTotal').textContent = clinics.length;
+      updateHeaderCounts();
       const breakdown = document.getElementById('regionalBreakdownCards');
       const regs = REGIONALES.filter(r => r !== 'Todas');
       breakdown.innerHTML = regs.map(r => {
@@ -2864,14 +2981,15 @@
         CIUDAD: c.city,
         IPS: c.name,
         AUDITOR: c.auditor || '',
+        AUDITOR_CUENTAS_MEDICAS: c.auditorCM || '',
         CORREO_AUDITOR: c.auditorEmail || '',
         ALIAS_ARCHIVO: c.alias || ''
       }));
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(rows);
-      XLSX.utils.book_append_sheet(wb, ws, 'RED_NACIONAL_261_IPS');
-      XLSX.writeFile(wb, 'Plantilla_Red_Nacional_261_IPS.xlsx');
-      showToast('Plantilla de 261 IPS descargada');
+      XLSX.utils.book_append_sheet(wb, ws, 'RED_NACIONAL_IPS');
+      XLSX.writeFile(wb, 'Plantilla_Red_Nacional_IPS.xlsx');
+      showToast('Plantilla de IPS descargada');
     }
 
     async function importIpsDirectoryFile(event) {
@@ -2881,29 +2999,30 @@
         const rows = await parseSpreadsheetFile(file);
         const imported = [];
         rows.forEach((r, idx) => {
-          const name = findField(r, ['IPS', 'NOMBRE', 'CLINICA', 'HOSPITAL', 'INSTITUCION']);
+          const name = findField(r, ['IPS', 'INSTITUCION', 'NOMBRE', 'CLINICA', 'HOSPITAL']);
           const city = findField(r, ['CIUDAD', 'MUNICIPIO']).toUpperCase() || 'NACIONAL';
           let reg = findField(r, ['REGIONAL', 'ZONA', 'REGION']);
-          const auditor = findField(r, ['AUDITOR', 'RESPONSABLE']) || 'Auditor Asignado';
+          const auditor = findField(r, ['AUDITOR', 'ENFERMERO', 'MEDICO', 'RESPONSABLE']) || 'Auditor Asignado';
+          const auditorCM = findField(r, ['AUDITOR_CUENTAS_MEDICAS', 'CUENTAS_MEDICAS', 'AUXILIAR']) || '';
           const auditorEmail = findField(r, ['CORREO_AUDITOR', 'CORREO', 'EMAIL', 'MAIL']) || 'auditoria@entidad.com';
           const alias = findField(r, ['ALIAS_ARCHIVO', 'ALIAS', 'PALABRA_CLAVE', 'CODIGO']);
 
           const normReg = normalizeKey(reg);
           if (normReg.includes('BOG')) reg = 'Bogotá';
-          else if (normReg.includes('BUC')) reg = 'Bucaramanga';
           else if (normReg.includes('BAR')) reg = 'Barranquilla';
           else if (normReg.includes('CAL')) reg = 'Cali';
           else if (normReg.includes('MED')) reg = 'Medellín';
-          else reg = 'Centro Oriente';
+          else if (normReg.includes('CEN')) reg = 'Centro Oriente';
+          else reg = 'Bucaramanga';
 
-          if (name) {
-            imported.push({ id: `ips_imp_${idx + 1}`, regional: reg, city, name, auditor, auditorEmail, alias });
+          if (name && normalizeKey(name) !== 'INSTITUCION') {
+            imported.push({ id: `ips_imp_${idx + 1}`, regional: reg, city, name, auditor, auditorCM, auditorEmail, alias });
           }
         });
 
         if (imported.length > 0) {
           clinics = imported;
-          localStorage.setItem('censos_clinics_261_v2', JSON.stringify(clinics));
+          localStorage.setItem('censos_clinics_265_v3', JSON.stringify(clinics));
           updateHeaderCounts();
           renderRegionalTabs();
           populateGlobalCityDropdown();
@@ -2911,7 +3030,7 @@
           openIpsMasterModal();
           showToast(`Red actualizada: ${clinics.length} instituciones importadas`);
         } else {
-          showToast('No se encontraron columnas REGIONAL, CIUDAD e IPS');
+          showToast('No se encontraron columnas INSTITUCION / IPS');
         }
       } catch (err) {
         showToast('Error leyendo archivo de IPS');
@@ -2921,13 +3040,13 @@
 
     function resetDefaultClinics() {
       clinics = [...DEFAULT_CLINICS];
-      localStorage.setItem('censos_clinics_261_v2', JSON.stringify(clinics));
+      localStorage.setItem('censos_clinics_265_v3', JSON.stringify(clinics));
       updateHeaderCounts();
       renderRegionalTabs();
       populateGlobalCityDropdown();
       updateDashboard();
       openIpsMasterModal();
-      showToast('Restauradas las 261 IPS nacionales base');
+      showToast('Directorio base restaurado');
     }
 
     // CIE-10 MODAL
@@ -2990,7 +3109,7 @@
       document.getElementById('newClinicCity').value = '';
       document.getElementById('newClinicName').value = '';
       document.getElementById('newClinicAuditor').value = '';
-      document.getElementById('newClinicAuditorEmail').value = '';
+      document.getElementById('newClinicAuditorCM').value = '';
       if (selectedRegional !== 'Todas') {
         document.getElementById('newClinicRegional').value = selectedRegional;
       }
@@ -3006,14 +3125,14 @@
       const city = document.getElementById('newClinicCity').value.trim().toUpperCase();
       const name = document.getElementById('newClinicName').value.trim();
       const auditor = document.getElementById('newClinicAuditor').value.trim() || `Auditor ${regional}`;
-      const auditorEmail = document.getElementById('newClinicAuditorEmail').value.trim() || 'auditoria@entidad.com';
+      const auditorCM = document.getElementById('newClinicAuditorCM').value.trim();
 
       if (!city || !name) {
         showToast('Completa ciudad y nombre de la institución');
         return;
       }
-      clinics.unshift({ id: 'ips_' + Date.now(), regional, city, name, auditor, auditorEmail, alias: '' });
-      localStorage.setItem('censos_clinics_261_v2', JSON.stringify(clinics));
+      clinics.unshift({ id: 'ips_' + Date.now(), regional, city, name, auditor, auditorCM, auditorEmail: 'auditoria@entidad.com', alias: '' });
+      localStorage.setItem('censos_clinics_265_v3', JSON.stringify(clinics));
       updateHeaderCounts();
       renderRegionalTabs();
       populateGlobalCityDropdown();
@@ -3022,65 +3141,40 @@
       showToast(`IPS agregada a Regional ${regional}`);
     }
 
-    // NATIONAL DEMO DATA (INCLUDING MEDICAL DUARTE COMPOUND STAY FORMAT)
+    // DEMO DATA
     function loadDemoData() {
       const findByName = (partial) => clinics.find(c => c.name.toLowerCase().includes(partial.toLowerCase()))?.id || clinics[0].id;
 
       clinicUploads = {
-        [findByName('Medical Duarte ZF SAS')]: {
+        [findByName('Hospital Internacional de Colombia')]: {
           files: [{
-            name: 'Censo_Medical_Duarte_Cucuta.xlsx',
+            name: 'Censo_HIC_Piedecuesta.xlsx',
             rows: [
-              { PACIENTE: 'JOSE MARIA CONTRERAS ACEVEDO', ID: 'CC 5414375', CAMA: 'OA19', ESTACION: 'URGENCIAS OBSERVACION - MD', INGRESO: '12/12/26', 'TIEMPO HOSP.': '1dias 10hrs 32min', TERCERO: 'ENTIDAD PROMOTORA DE SALUD SANITAS SAS', 'DIAGNÓSTICO': 'J189 - NEUMONÍA BACTERIANA NO ESPECIFICADA' },
-              { PACIENTE: 'MARTHA LUCÍA GELVEZ', ID: 'CC 60348921', CAMA: 'HAB 304', ESTACION: 'HOSPITALIZACION PISO 3', INGRESO: '05/12/26', 'TIEMPO HOSP.': '10dias 04hrs 15min', TERCERO: 'ENTIDAD PROMOTORA DE SALUD SANITAS SAS', 'DIAGNÓSTICO': 'N390 - INFECCIÓN DE VÍAS URINARIAS' }
-            ]
-          }]
-        },
-        [findByName('Clínica Universitaria Colombia')]: {
-          files: [{
-            name: 'Censo_Bogota_CUC.xlsx',
-            rows: [
-              { ID: 'CC 79845120', PACIENTE: 'HERNANDO GÓMEZ CASTRO', EDAD: '72 años', SERVICIO: 'Hospitalización Medicina Interna', PISO: 'Piso 6 Torre A', CAMA: 'Hab 614-B', 'TIEMPO HOSP.': '12dias 02hrs 10min', CIE10: 'J189', DIAGNOSTICO: 'Neumonía multilobar asociada a cuidado', TERCERO: 'EPS SANITAS' },
-              { ID: 'CC 52418963', PACIENTE: 'CLAUDIA PATRICIA ROJAS', EDAD: '49 años', SERVICIO: 'Urgencias Observación', PISO: 'Piso 1 Urgencias', CAMA: 'Box 14', 'TIEMPO HOSP.': '2dias 05hrs 00min', CIE10: 'K800', DIAGNOSTICO: 'Colelitiasis con colecistitis aguda', TERCERO: 'EPS SANITAS' }
+              { Atención: '2667258', Cama: '', 'Tipo Documento': 'CC', Documento: '37181545', Paciente: 'BAYONA QUINTERO LEIDY MARCELA', Edad: '42 Años', 'Fecha Ingreso (d.m.a)': '11/12/2026', 'No. Días Estancia': '3', Régimen: 'Subsidiado', Diagnóstico: 'N390 - INFECCIÓN DE VÍAS URINARIAS', __sectionBanner: 'Emergencia Y Trauma Hic General' },
+              { Atención: '2667609', Cama: '', 'Tipo Documento': 'CC', Documento: '5418275', Paciente: 'DUQUE FLOREZ VICTOR JESUS', Edad: '66 Años', 'Fecha Ingreso (d.m.a)': '12/12/2026', 'No. Días Estancia': '2', Régimen: 'Contributivo', Diagnóstico: 'J189 - NEUMONÍA NO ESPECIFICADA', __sectionBanner: 'Emergencia Y Trauma Hic General' }
             ]
           }]
         },
         [findByName('Fundación Cardiovascular de Colombia')]: {
           files: [{
-            name: 'Censo_FCV_Bucaramanga.xlsx',
+            name: 'Censo_FCV_Floridablanca.xlsx',
             rows: [
-              { ID: 'CC 1098745120', PACIENTE: 'CARLOS ANDRÉS MENDOZA RUIZ', EDAD: '68 años', SERVICIO: 'UCI Cardiovascular', PISO: 'Piso 3 UCI', CAMA: 'Cama UCI-08', 'TIEMPO HOSP.': '8dias 14hrs 20min', CIE10: 'I500', DIAGNOSTICO: 'Insuficiencia cardíaca congestiva descompensada', TERCERO: 'EPS SANITAS' }
+              { Documento: 'CC 1098745120', Paciente: 'CARLOS ANDRÉS MENDOZA RUIZ', Edad: '68 años', Servicio: 'UCI Cardiovascular', Piso: 'Piso 3 UCI', Cama: 'Cama UCI-08', 'No. Días Estancia': '8', CIE10: 'I500', Diagnóstico: 'Insuficiencia cardíaca congestiva descompensada', Régimen: 'Contributivo' }
             ]
           }]
         },
-        [findByName('Clínica Portoazul Auna')]: {
+        [findByName('Medical Duarte ZF SAS')]: {
           files: [{
-            name: 'Censo_Portoazul_Barranquilla.csv',
+            name: 'Censo_Medical_Duarte_Cucuta.xlsx',
             rows: [
-              { ID: 'CC 8745123', PACIENTE: 'RAFAEL ANTONIO CHARRIS', EDAD: '64 años', SERVICIO: 'Hospitalización Quirúrgica', PISO: 'Piso 5', CAMA: 'Hab 512', 'TIEMPO HOSP.': '11dias 06hrs 45min', CIE10: 'S720', DIAGNOSTICO: 'Fractura del cuello del fémur derecho', TERCERO: 'EPS SANITAS' }
-            ]
-          }]
-        },
-        [findByName('Fundación Valle del Lili')]: {
-          files: [{
-            name: 'Censo_ValleDelLili_Cali.xlsx',
-            rows: [
-              { ID: 'CC 31984512', PACIENTE: 'MARÍA FERNANDA CAICEDO', EDAD: '57 años', SERVICIO: 'Hospitalización Ortopedia', PISO: 'Torre 2 Piso 4', CAMA: 'Cama 422-1', 'TIEMPO HOSP.': '6dias 11hrs 10min', CIE10: 'S822', DIAGNOSTICO: 'Fractura de la diáfisis de la tibia', TERCERO: 'EPS SANITAS' }
-            ]
-          }]
-        },
-        [findByName('Hospital Pablo Tobón Uribe')]: {
-          files: [{
-            name: 'Censo_HPTU_Medellin.xlsx',
-            rows: [
-              { ID: 'CC 71648920', PACIENTE: 'JAIRO ALONSO RESTREPO', EDAD: '76 años', SERVICIO: 'Hospitalización Neumología', PISO: 'Piso 7', CAMA: 'Hab 703', 'TIEMPO HOSP.': '4dias 19hrs 05min', CIE10: 'J441', DIAGNOSTICO: 'EPOC con exacerbación aguda infecciosa', TERCERO: 'EPS SANITAS' }
+              { PACIENTE: 'JOSE MARIA CONTRERAS ACEVEDO', ID: 'CC 5414375', CAMA: 'OA19', ESTACION: 'URGENCIAS OBSERVACION - MD', INGRESO: '12/12/26', 'TIEMPO HOSP.': '1dias 10hrs 32min', TERCERO: 'ENTIDAD PROMOTORA DE SALUD SANITAS SAS', 'DIAGNÓSTICO': 'J189 - NEUMONÍA BACTERIANA NO ESPECIFICADA' }
             ]
           }]
         }
       };
 
       reprocessAll();
-      showToast('Demo Nacional cargado (incluye formato Medical Duarte con estancias compuestas)');
+      showToast('Demo cargado con formato HIC, FCV y Medical Duarte');
     }
 
     function clearAllData() {
