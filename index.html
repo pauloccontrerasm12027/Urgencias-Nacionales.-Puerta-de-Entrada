@@ -43,7 +43,7 @@
     button { cursor: pointer; }
     .hidden { display: none !important; }
 
-    /* TOP WHITE CORPORATE HEADER (ESTILO EPS SANITAS) */
+    /* TOP WHITE CORPORATE HEADER */
     .top-header {
       background-color: #ffffff;
       color: var(--sanitas-dark);
@@ -66,10 +66,17 @@
       padding-top: 12px;
       padding-bottom: 12px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top-row {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      width: 100%;
     }
 
     .header-title-row {
@@ -102,13 +109,6 @@
       margin-top: 2px;
     }
 
-    .header-right-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
     .header-actions {
       display: flex;
       flex-wrap: wrap;
@@ -116,29 +116,14 @@
       gap: 6px;
     }
 
-    /* EPS SANITAS VECTOR LOGO */
-    .sanitas-brand-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px 4px 8px;
-      border-left: 2px solid #e2eff5;
-      margin-left: 4px;
-      text-decoration: none;
-    }
-
-    .sanitas-brand-logo .eps-word {
-      font-size: 20px;
-      font-weight: 400;
-      color: #0077a8;
-      letter-spacing: -0.02em;
-    }
-
-    .sanitas-brand-logo .sanitas-word {
-      font-size: 20px;
-      font-weight: 800;
-      color: #005587;
-      letter-spacing: -0.02em;
+    /* LOGO IMAGE TOP RIGHT */
+    .sanitas-logo-img {
+      height: 44px;
+      width: auto;
+      max-width: 240px;
+      object-fit: contain;
+      display: block;
+      margin-left: auto;
     }
 
     .badge-local {
@@ -187,17 +172,8 @@
     .btn-indigo { background-color: #006699; color: #ffffff; }
     .btn-indigo:hover { background-color: #004e75; }
 
-    .btn-amber { background-color: #0284c7; color: #ffffff; }
-    .btn-amber:hover { background-color: #0369a1; }
-
-    .btn-blue { background-color: #005587; color: #ffffff; }
-    .btn-blue:hover { background-color: #003e63; }
-
     .btn-emerald { background-color: #059669; color: #ffffff; }
     .btn-emerald:hover { background-color: #047857; }
-
-    .btn-sky { background-color: var(--sanitas-cyan); color: #ffffff; }
-    .btn-sky:hover { background-color: var(--sanitas-cyan-hover); }
 
     .btn-demo { background-color: var(--sanitas-light); color: var(--sanitas-dark); border-color: #bae6fd; }
     .btn-demo:hover { background-color: #cceaf7; }
@@ -211,13 +187,13 @@
     .btn-white { background-color: #ffffff; color: var(--sanitas-dark); border-color: var(--sanitas-border); }
     .btn-white:hover { background-color: var(--sanitas-light); }
 
-    /* REGIONAL NAVIGATION BAR (AZUL TURQUESA CORPORATIVO) */
+    /* REGIONAL NAVIGATION BAR */
     .regional-bar {
       background-color: var(--sanitas-cyan);
       border-bottom: 3px solid var(--sanitas-dark);
       box-shadow: 0 3px 8px rgba(0, 85, 135, 0.12);
       position: sticky;
-      top: 66px;
+      top: 108px;
       z-index: 25;
     }
 
@@ -254,9 +230,7 @@
       transition: all 0.15s ease;
     }
 
-    .reg-pill:hover {
-      background-color: rgba(255, 255, 255, 0.24);
-    }
+    .reg-pill:hover { background-color: rgba(255, 255, 255, 0.24); }
 
     .reg-pill.active {
       background-color: var(--sanitas-dark);
@@ -1069,66 +1043,62 @@
 </head>
 <body>
 
-  <!-- TOP WHITE HEADER (IDENTIDAD CORPORATIVA EPS SANITAS) -->
+  <!-- TOP WHITE HEADER -->
   <header class="top-header">
     <div class="container header-inner">
-      <div>
-        <div class="header-title-row">
-          <h1 class="header-title">Analizador Diario de Censos Clínicos — Urgencias Nacionales</h1>
-          <span class="badge-regional-top">Red Nacional · 6 Regionales</span>
+      <!-- FILA 1: TÍTULO A LA IZQUIERDA + LOGO OFICIAL EPS SANITAS ARRIBA A LA DERECHA -->
+      <div class="header-top-row">
+        <div>
+          <div class="header-title-row">
+            <h1 class="header-title">Analizador Diario de Censos Clínicos — Urgencias Nacionales</h1>
+            <span class="badge-regional-top">Red Nacional · 6 Regionales</span>
+          </div>
+          <p class="header-subtitle">
+            Carga Masiva antes de 9:00 AM · Control de Estancia, Piso y Cama · Correo a Auditores
+          </p>
         </div>
-        <p class="header-subtitle">
-          Carga Masiva antes de 9:00 AM · Control de Estancia, Piso y Cama · Correo a Auditores
-        </p>
+
+        <img
+          src="logo%20EPS%20Sanitas.png"
+          alt="EPS Sanitas"
+          class="sanitas-logo-img"
+        />
       </div>
 
-      <div class="header-right-group">
-        <div class="header-actions">
-          <span class="badge-local">
-            <span class="pulse-dot"></span>
-            100% Local
-          </span>
+      <!-- FILA 2: BOTONES DE ACCIÓN -->
+      <div class="header-actions">
+        <span class="badge-local">
+          <span class="pulse-dot"></span>
+          100% Local
+        </span>
 
-          <button onclick="openAuditorDispatchModal()" class="btn btn-primary">
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            Correo a Auditores
-          </button>
+        <button onclick="openAuditorDispatchModal()" class="btn btn-primary">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          Correo a Auditores
+        </button>
 
-          <button onclick="openIpsMasterModal()" class="btn btn-indigo">
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-            Red IPS (<span id="headerIpsCount">265</span>)
-          </button>
+        <button onclick="openIpsMasterModal()" class="btn btn-indigo">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          Red IPS (<span id="headerIpsCount">265</span>)
+        </button>
 
-          <button onclick="openCieModal()" class="btn btn-cyan">
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-            Maestro CIE-10
-          </button>
+        <button onclick="openCieModal()" class="btn btn-cyan">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Maestro CIE-10
+        </button>
 
-          <button onclick="exportToExcel()" class="btn btn-emerald">
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Exportar Excel
-          </button>
+        <button onclick="exportToExcel()" class="btn btn-emerald">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Exportar Excel
+        </button>
 
-          <button onclick="loadDemoData()" class="btn btn-demo">Cargar Demo</button>
-          <button onclick="clearAllData()" class="btn btn-clear">Limpiar</button>
-        </div>
-
-        <!-- LOGO EPS SANITAS (VECTORIAL INTEGRADO) -->
-        <div class="sanitas-brand-logo" title="EPS Sanitas">
-          <span class="eps-word">EPS</span>
-          <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M19 18C13 11 4 9 3 16C2 21 9 23 19 21Z" fill="#0093C9"/>
-            <path d="M20 18C20 9 26 3 32 7C36 10 30 16 20 19Z" fill="#005587"/>
-            <path d="M19 21C11 23 6 30 12 34C17 37 21 29 20 21Z" fill="#00A9E0"/>
-            <path d="M21 20C27 21 35 24 34 30C33 35 25 32 21 22Z" fill="#0077A8"/>
-          </svg>
-          <span class="sanitas-word">Sanitas</span>
-        </div>
+        <button onclick="loadDemoData()" class="btn btn-demo">Cargar Demo</button>
+        <button onclick="clearAllData()" class="btn btn-clear">Limpiar</button>
       </div>
     </div>
   </header>
 
-  <!-- REGIONAL TABS BAR (BARRA AZUL TURQUESA) -->
+  <!-- REGIONAL TABS BAR -->
   <div class="regional-bar">
     <div class="container regional-bar-inner">
       <div class="regional-tabs" id="regionalTabsContainer"></div>
@@ -1806,7 +1776,7 @@
       'S720', 'S721', 'S722', 'S723', 'S724', 'S727', 'S728', 'S729'
     ];
 
-    let clinics = JSON.parse(localStorage.getItem('censos_clinics_265_v5')) || [...DEFAULT_CLINICS];
+    let clinics = JSON.parse(localStorage.getItem('censos_clinics_265_v6')) || [...DEFAULT_CLINICS];
     let g1Codes = JSON.parse(localStorage.getItem('censos_g1_v1')) || [...DEFAULT_G1_CODES];
     let g2Codes = JSON.parse(localStorage.getItem('censos_g2_v1')) || [...DEFAULT_G2_CODES];
 
@@ -3057,7 +3027,7 @@
 
         if (imported.length > 0) {
           clinics = imported;
-          localStorage.setItem('censos_clinics_265_v5', JSON.stringify(clinics));
+          localStorage.setItem('censos_clinics_265_v6', JSON.stringify(clinics));
           updateHeaderCounts();
           renderRegionalTabs();
           populateGlobalCityDropdown();
@@ -3075,7 +3045,7 @@
 
     function resetDefaultClinics() {
       clinics = [...DEFAULT_CLINICS];
-      localStorage.setItem('censos_clinics_265_v5', JSON.stringify(clinics));
+      localStorage.setItem('censos_clinics_265_v6', JSON.stringify(clinics));
       updateHeaderCounts();
       renderRegionalTabs();
       populateGlobalCityDropdown();
@@ -3167,7 +3137,7 @@
         return;
       }
       clinics.unshift({ id: 'ips_' + Date.now(), regional, city, name, auditor, auditorCM, auditorEmail: 'auditoria@epssanitas.com', alias: '' });
-      localStorage.setItem('censos_clinics_265_v5', JSON.stringify(clinics));
+      localStorage.setItem('censos_clinics_265_v6', JSON.stringify(clinics));
       updateHeaderCounts();
       renderRegionalTabs();
       populateGlobalCityDropdown();
