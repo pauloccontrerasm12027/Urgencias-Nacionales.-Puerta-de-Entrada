@@ -2133,10 +2133,16 @@
 
     function matchClinicFromFileAndRows(fileName, rows) {
       const cleanFile = normalizeKey(fileName.replace(/\.[^/.]+$/, ''));
-      const headerSample = rows.slice(0, 4).map(r => normalizeKey(Object.values(r).join(' '))).join(' ');
-      const searchCorpus = `${cleanFile} ${headerSample}`;
+      const metaText = normalizeKey(rows.__metaText || '');
+      const headerSample = rows.slice(0, 6).map(r => normalizeKey(Object.values(r).join(' '))).join(' ');
+      const searchCorpus = `${cleanFile} ${metaText} ${headerSample}`;
 
-      const stopWords = new Set(['CLINICA', 'HOSPITAL', 'UNIVERSITARIO', 'FUNDACION', 'CENTRO', 'MEDICO', 'REGIONAL', 'SAN', 'SANTA', 'DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS', 'SAS', 'IPS', 'CENSO', 'URGENCIAS', 'HOSPITALIZACION', 'COLOMBIA']);
+      const stopWords = new Set([
+        'CLINICA', 'HOSPITAL', 'UNIVERSITARIO', 'FUNDACION', 'CENTRO', 'MEDICO',
+        'REGIONAL', 'SAN', 'SANTA', 'DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS',
+        'SAS', 'IPS', 'ESE', 'CENSO', 'URGENCIAS', 'HOSPITALIZACION', 'COLOMBIA',
+        'SEDE', 'GENERAL', 'ALTA', 'COMPLEJIDAD', 'UNIDAD'
+      ]);
 
       let bestClinic = null;
       let bestScore = 0;
@@ -2145,18 +2151,36 @@
         let score = 0;
         const normName = normalizeKey(clinic.name);
         const normAlias = normalizeKey(clinic.alias || '');
+        const normCity = normalizeKey(clinic.city || '').replace(' D.C.', '');
 
-        if (normAlias && searchCorpus.includes(normAlias)) score += 100;
-        if (searchCorpus.includes(normName)) {
-          score += 90;
-        } else {
+        // 1. Coincidencia por Alias oficial (ej. FOSCAL, HIC, CHICAMOCHA)
+        if (normAlias && normAlias.length >= 3) {
+          if (cleanFile.includes(normAlias)) score += 120;
+          else if (metaText.includes(normAlias)) score += 100;
+          else if (headerSample.includes(normAlias)) score += 80;
+        }
+
+        // 2. Coincidencia por nombre completo de la IPS
+        if (cleanFile.includes(normName)) score += 110;
+        else if (metaText.includes(normName)) score += 95;
+        else if (headerSample.includes(normName)) score += 75;
+        else {
+          // 3. Coincidencia por palabras clave del nombre de la IPS
           const tokens = normName.split(/[\s\-_.,()]+/).filter(t => t.length >= 4 && !stopWords.has(t));
           let matchedTokens = 0;
           tokens.forEach(tok => {
-            if (cleanFile.includes(tok)) matchedTokens += 2;
+            if (cleanFile.includes(tok)) matchedTokens += 3;
+            else if (metaText.includes(tok)) matchedTokens += 2;
             else if (headerSample.includes(tok)) matchedTokens += 1;
           });
           if (matchedTokens > 0) score += matchedTokens * 15;
+        }
+
+        // 4. Desempate y refuerzo por CIUDAD (en nombre de archivo o dentro del archivo)
+        if (normCity && normCity.length >= 4) {
+          if (cleanFile.includes(normCity)) score += 35;
+          else if (metaText.includes(normCity)) score += 25;
+          else if (headerSample.includes(normCity)) score += 15;
         }
 
         if (score > bestScore) {
@@ -2165,11 +2189,12 @@
         }
       }
 
-      return bestScore >= 15 ? bestClinic : null;
+      return bestScore >= 30 ? bestClinic : null;
     }
 
     async function processBulkFiles(files) {
       let matchedFilesCount = 0;
+      const summaryLines = [];
 
       for (const file of files) {
         const ext = file.name.split('.').pop().toLowerCase();
@@ -2184,9 +2209,24 @@
           }
 
           let targetClinic = matchClinicFromFileAndRows(file.name, extractedRows);
+
           if (!targetClinic) {
-            const fallbackReg = selectedRegional !== 'Todas' ? selectedRegional : 'Bucaramanga';
-            const fallbackCity = selectedCity || 'POR CLASIFICAR';
+            // Intentar al menos detectar la ciudad en el archivo antes de crear la IPS temporal
+            const corpus = normalizeKey(
+              file.name.replace(/\.[^/.]+$/, '') + ' ' + (extractedRows.__metaText || '')
+            );
+            const detectedClinicByCity = clinics.find(c => {
+              const cityClean = normalizeKey(c.city || '').replace(' D.C.', '');
+              return cityClean.length >= 4 && corpus.includes(cityClean);
+            });
+
+            const fallbackReg = detectedClinicByCity
+              ? detectedClinicByCity.regional
+              : (selectedRegional !== 'Todas' ? selectedRegional : 'Bucaramanga');
+            const fallbackCity = detectedClinicByCity
+              ? detectedClinicByCity.city
+              : (selectedCity || 'POR CLASIFICAR');
+
             const cleanBaseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
             const newId = 'ips_auto_' + normalizeKey(cleanBaseName).replace(/\s+/g, '_').slice(0, 25);
 
@@ -2213,7 +2253,9 @@
             name: file.name,
             rows: extractedRows
           });
+
           matchedFilesCount++;
+          summaryLines.push(`${targetClinic.name} (${targetClinic.city})`);
         } catch (err) {
           console.error(err);
         }
@@ -2221,7 +2263,12 @@
 
       updateHeaderCounts();
       reprocessAll();
-      showToast(`Carga masiva lista: ${matchedFilesCount} archivo(s) procesados`);
+
+      if (matchedFilesCount === 1) {
+        showToast(`Archivo cargado en: ${summaryLines[0]}`);
+      } else {
+        showToast(`Carga masiva lista: ${matchedFilesCount} archivo(s) asignados por IPS y ciudad`);
+      }
     }
 
     function handleDragOver(e, el) {
@@ -2300,8 +2347,10 @@
             const data = new Uint8Array(e.target.result);
             const workbook = XLSX.read(data, { type: 'array' });
             let allRows = [];
+            let metaChunks = [];
 
             workbook.SheetNames.forEach(sheetName => {
+              metaChunks.push(sheetName);
               const sheet = workbook.Sheets[sheetName];
               const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
               if (!rawMatrix || rawMatrix.length === 0) return;
@@ -2311,6 +2360,13 @@
 
               for (let i = 0; i < Math.min(20, rawMatrix.length); i++) {
                 const cells = (rawMatrix[i] || []).map(c => normalizeKey(c)).filter(Boolean);
+                if (cells.length === 0) continue;
+
+                // Guardar texto de las primeras filas (títulos, IPS, ciudad, logos)
+                if (i < 15) {
+                  metaChunks.push(cells.join(' '));
+                }
+
                 if (cells.length < 3) continue;
 
                 let score = 0;
@@ -2350,6 +2406,8 @@
               }
             });
 
+            // Adjuntar el texto de encabezado sin romper el resto del código
+            allRows.__metaText = metaChunks.join(' ');
             resolve(allRows);
           } catch (error) {
             reject(error);
@@ -2365,16 +2423,25 @@
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       let lines = [];
+      let metaChunks = [];
+
       for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
         const page = await pdf.getPage(pageNum);
         const textContent = await page.getTextContent();
         const pageText = textContent.items.map(item => item.str).join(' ');
+
+        if (pageNum === 1) {
+          metaChunks.push(pageText.slice(0, 1500));
+        }
+
         pageText.split(/\s{3,}|\n/).forEach(chunk => {
           if (chunk.trim().length > 8) {
             lines.push({ RAW_TEXT: chunk.trim(), __sheetName: `PDF Pág ${pageNum}` });
           }
         });
       }
+
+      lines.__metaText = metaChunks.join(' ');
       return lines;
     }
 
