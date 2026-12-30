@@ -1099,7 +1099,7 @@
 
         <button onclick="openIpsMasterModal()" class="btn btn-indigo">
           <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          Red IPS (<span id="headerIpsCount">265</span>)
+          Red IPS (<span id="headerIpsCount">267</span>)
         </button>
 
         <button onclick="openCieModal()" class="btn btn-cyan">
@@ -1175,7 +1175,7 @@
         </label>
 
         <button onclick="openMissingIpsModal()" class="btn btn-white">
-          Ver IPS Faltantes (<span id="missingIpsCountBtn">265</span>)
+          Ver IPS Faltantes (<span id="missingIpsCountBtn">267</span>)
         </button>
 
         <button onclick="openAuditorDispatchModal()" class="btn btn-primary">
@@ -1229,7 +1229,7 @@
           <div class="kpi-card kpi-slate">
             <span class="kpi-label">IPS CARGADAS</span>
             <div class="kpi-value">
-              <span id="kpiIpsLoaded">0</span><span style="font-size:14px;color:#4b6e85;">/<span id="kpiIpsTotal">265</span></span>
+              <span id="kpiIpsLoaded">0</span><span style="font-size:14px;color:#4b6e85;">/<span id="kpiIpsTotal">267</span></span>
             </div>
             <span id="kpiScopeSubtitle" class="kpi-sub">Nacional (6 Reg.)</span>
           </div>
@@ -1293,7 +1293,7 @@
         <div id="clinicsGrid" class="clinics-grid"></div>
 
         <div id="gridLoadMoreBar" class="load-more-bar hidden">
-          <span id="gridShowingLabel">Mostrando 24 de 265 instituciones</span>
+          <span id="gridShowingLabel">Mostrando 24 de 267 instituciones</span>
           <div style="display:flex;gap:8px;">
             <button onclick="showMoreClinics(40)" class="btn btn-light">Mostrar +40 IPS</button>
             <button onclick="showAllClinics()" class="btn btn-cie-pill">Mostrar todas (<span id="gridRemainingCount">0</span>)</button>
@@ -1432,7 +1432,7 @@
     <div class="modal-box">
       <div class="modal-header">
         <div>
-          <h3>Directorio Nacional de Instituciones (<span id="modalIpsTotalHeader">265</span> IPS)</h3>
+          <h3>Directorio Nacional de Instituciones (<span id="modalIpsTotalHeader">267</span> IPS)</h3>
           <p>Incluye la matriz oficial de auditores de Regional Bucaramanga y las 6 regionales nacionales.</p>
         </div>
         <button onclick="closeIpsMasterModal()" class="modal-close">&times;</button>
@@ -1589,7 +1589,7 @@
       { city: 'BUCARAMANGA', name: 'Clínica San Pablo S.A.', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'SAN PABLO' },
       { city: 'BUCARAMANGA', name: 'ESE Hospital Psiquiátrico San Camilo', auditor: 'Karem Marcela Rivera Rojas', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'SAN CAMILO' },
       { city: 'BUCARAMANGA', name: 'ESE Hospital Universitario de Santander', auditor: 'Auditor HUS Bucaramanga', auditorCM: 'Monica Alvarez · Aux: Sebastian Castro', alias: 'UNIVERSITARIO DE SANTANDER' },
-      { city: 'BUCARAMANGA', name: 'Instituto del Sistema Nervioso del Oriente S.A.', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'SISTEMA NERVIOSO' },
+      { city: 'BUCARAMANGA', name: 'Instituto del Sistema Nervioso del Oriente S.A.', auditor: 'Wendy Quiroga Merchan', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'SISTEMA NERVIOSO DEL ORIENTE' },
       { city: 'BUCARAMANGA', name: 'IPS Clínica Gestionar Bienestar Bucaramanga', auditor: 'Auditor Gestionar Bienestar', auditorCM: 'Ingrid Roa · Aux: Sebastian Castro', alias: 'GESTIONAR BIENESTAR' },
       { city: 'BUCARAMANGA', name: 'Los Comuneros Hospital Universitario de Bucaramanga S.A.', auditor: 'Erika Lancheros Sanchez', auditorCM: 'Cuentas Médicas Bucaramanga', alias: 'COMUNEROS' },
       { city: 'BARRANCABERMEJA', name: 'ESE Hospital Regional del Magdalena Medio', auditor: 'Lucelly Duque Bautista', auditorCM: 'Lucelly Duque Bautista', alias: 'MAGDALENA MEDIO' },
@@ -1698,7 +1698,7 @@
             { name: 'Dr. Santiago Restrepo (Eje Cafetero)', email: 'santiago.restrepo@epssanitas.com' },
             { name: 'Dra. Lorena Velasco (Cauca/Nariño)', email: 'lorena.velasco@epssanitas.com' }
           ],
-          cities: ['CALI', 'PALMIRA', 'TULUÁ', 'BUGA', 'BUENAVENTURA', 'POPAYÁN', 'PASTO', 'ARMENIA', 'PEREIRA', 'MANIZALES'],
+          cities: ['CALI', 'PALMIRA', 'TULUÁ', 'BUGA', 'BUENAVENTURA', 'POPAYÁN', 'PASTO', 'PEREIRA', 'MANIZALES', 'CARTAGO'],
           institutions: [
             'Fundación Valle del Lili', 'Centro Médico Imbanaco', 'Clínica Sebastián de Belalcázar',
             'Clínica Farallones', 'Hospital Universitario del Valle', 'Clínica de Occidente Cali',
@@ -1708,13 +1708,13 @@
             'Hospital Tomás Uribe Uribe', 'Hospital San José de Buga', 'Clínica Santa Sofía del Pacífico',
             'Hospital Luis Ablanque de la Plata', 'Hospital Universitario San José Popayán', 'Clínica La Estancia',
             'Hospital Universitario Departamental de Nariño', 'Clínica Pabellón San Rafael Pasto', 'Clínica Fátima Pasto',
-            'Clínica Central del Quindío', 'Hospital San Juan de Dios Armenia', 'Clínica Los Rosales Pereira',
-            'Hospital Universitario San Jorge', 'Clínica Comfamiliar Risaralda', 'SES Hospital Universitario de Caldas',
+            'Hospital Universitario San Jorge', 'SES Hospital Universitario de Caldas',
             'Clínica Avidanti Manizales', 'Clínica Santillana', 'Clínica Rey David',
             'Clínica Nueva Rafael Uribe Uribe', 'Clínica Colombia Cali', 'Clínica Desmond',
             'Clínica Despertar', 'Clínica Santa Bárbara Palmira', 'Clínica San Marcel Manizales',
-            'Clínica Sagrada Familia Armenia', 'Clínica Megacentro Pereira', 'Hospital Departamental Centenario',
-            'Clínica Bellatriz', 'Hospital Civil de Ipiales'
+            'Hospital Departamental Centenario', 'Clínica Bellatriz',
+            'DIME Clínica Neurocardiovascular S.A.', 'IPS Municipal de Cartago E.S.E.',
+            'Hospital Civil de Ipiales'
           ]
         },
         'Medellín': {
@@ -1722,7 +1722,7 @@
             { name: 'Dra. Juliana Arango Vélez (Medellín)', email: 'juliana.arango@epssanitas.com' },
             { name: 'Dr. Mateo Montoya (Oriente/Urabá)', email: 'mateo.montoya@epssanitas.com' }
           ],
-          cities: ['MEDELLÍN', 'ENVIGADO', 'ITAGÜÍ', 'BELLO', 'RIONEGRO', 'APARTADÓ', 'QUIBDÓ'],
+          cities: ['MEDELLÍN', 'ENVIGADO', 'ITAGÜÍ', 'BELLO', 'RIONEGRO', 'APARTADÓ', 'QUIBDÓ', 'ARMENIA', 'PEREIRA'],
           institutions: [
             'Hospital Pablo Tobón Uribe', 'Hospital Universitario San Vicente Fundación', 'Clínica Las Américas Auna',
             'Clínica El Rosario Tesoro', 'Clínica El Rosario Centro', 'Clínica Medellín Occidente',
@@ -1736,7 +1736,11 @@
             'Clínica Santa María Cardiovascular', 'Hospital La María', 'Clínica del Campestre',
             'Clínica Oftalmológica y Quirúrgica San Diego', 'Hospital Venancio Díaz Sabaneta', 'Clínica Especializada La 80',
             'Hospital San Juan de Dios La Ceja', 'Clínica Comfenalco Antioquia', 'Hospital San Rafael Andes',
-            'Hospital César Uribe Piedrahíta', 'Clínica del Sur Envigado', 'Hospital San Vicente Caldas'
+            'Hospital César Uribe Piedrahíta', 'Clínica del Sur Envigado', 'Hospital San Vicente Caldas',
+            'Clínica Central del Quindío', 'Hospital San Juan de Dios Armenia', 'Clínica Sagrada Familia Armenia',
+            'Clínica San Rafael Armenia', 'Clínica Avidanti Armenia', 'Instituto del Sistema Nervioso del Risaralda',
+            'Liga contra el Cáncer Medellín', 'SOCIMEDICOS S.A.S - Sede Megacentro', 'Clínica Central del Eje',
+            'Clínica Los Rosales Pereira', 'Clínica Comfamiliar Risaralda'
           ]
         },
         'Centro Oriente': {
@@ -1774,15 +1778,70 @@
             matchedCity = data.cities[idx % data.cities.length];
           }
           const auditorObj = data.auditors[idx % data.auditors.length];
+
+          let finalCity = matchedCity;
+          let finalAlias = '';
+
+          // Ajustes manuales para clínicas cuya razón social o nombre genera confusión o no incluye la ciudad
+          const normInst = normalizeKey(instName);
+          if (normInst.includes('SOMA')) {
+            finalCity = 'MEDELLÍN';
+            finalAlias = 'SOMA';
+          } else if (normInst.includes('LAS VEGAS')) {
+            finalCity = 'MEDELLÍN';
+            finalAlias = 'LAS VEGAS';
+          } else if (normInst.includes('PRADO') && regional === 'Medellín') {
+            finalCity = 'MEDELLÍN';
+            finalAlias = 'CLINICA DEL PRADO';
+          } else if (normInst.includes('QUINDIO') || normInst.includes('ARMENIA')) {
+            finalCity = 'ARMENIA';
+            if (normInst.includes('SAN RAFAEL')) finalAlias = 'SAN RAFAEL ARMENIA';
+            else if (normInst.includes('AVIDANTI')) finalAlias = 'AVIDANTI ARMENIA';
+            else if (normInst.includes('SAN JUAN DE DIOS')) finalAlias = 'SAN JUAN DE DIOS ARMENIA';
+          } else if (normInst.includes('SISTEMA NERVIOSO DEL RISARALDA')) {
+            finalCity = 'PEREIRA';
+            finalAlias = 'SISTEMA NERVIOSO DEL RISARALDA';
+          } else if (normInst.includes('LIGA CONTRA EL CANCER')) {
+            finalCity = 'MEDELLÍN';
+            finalAlias = 'LIGA CONTRA EL CANCER';
+          } else if (normInst.includes('SOCIMEDICOS') || normInst.includes('MEGACENTRO')) {
+            finalCity = 'PEREIRA';
+            finalAlias = 'SOCIMEDICOS';
+          } else if (normInst.includes('CENTRAL DEL EJE')) {
+            finalCity = 'PEREIRA';
+            finalAlias = 'CENTRAL DEL EJE';
+          } else if (normInst.includes('LOS ROSALES')) {
+            finalCity = 'PEREIRA';
+            finalAlias = 'LOS ROSALES';
+          } else if (normInst.includes('COMFAMILIAR')) {
+            finalCity = 'PEREIRA';
+            finalAlias = 'COMFAMILIAR';
+          } else if (normInst.includes('IMBANACO')) {
+            finalCity = 'CALI';
+            finalAlias = 'IMBANACO';
+          } else if (normInst.includes('DIME')) {
+            finalCity = 'CALI';
+            finalAlias = 'DIME';
+          } else if (normInst.includes('FARALLONES')) {
+            finalCity = 'CALI';
+            finalAlias = 'FARALLONES';
+          } else if (normInst.includes('CARTAGO')) {
+            finalCity = 'CARTAGO';
+            finalAlias = 'CARTAGO';
+          } else if (normInst.includes('MAR CARIBE')) {
+            finalCity = 'SANTA MARTA';
+            finalAlias = 'MAR CARIBE';
+          }
+
           list.push({
             id: `ips_nat_${counter++}`,
             regional,
-            city: matchedCity,
+            city: finalCity,
             name: instName,
             auditor: auditorObj.name,
             auditorCM: `Cuentas Médicas ${regional}`,
             auditorEmail: auditorObj.email,
-            alias: ''
+            alias: finalAlias
           });
         });
       });
@@ -1811,7 +1870,7 @@
       'S720', 'S721', 'S722', 'S723', 'S724', 'S727', 'S728', 'S729'
     ];
 
-    let clinics = JSON.parse(localStorage.getItem('censos_clinics_265_v6')) || [...DEFAULT_CLINICS];
+    let clinics = JSON.parse(localStorage.getItem('censos_clinics_265_v8')) || [...DEFAULT_CLINICS];
     let g1Codes = JSON.parse(localStorage.getItem('censos_g1_v1')) || [...DEFAULT_G1_CODES];
     let g2Codes = JSON.parse(localStorage.getItem('censos_g2_v1')) || [...DEFAULT_G2_CODES];
 
@@ -2135,13 +2194,12 @@
       const cleanFile = normalizeKey(fileName.replace(/\.[^/.]+$/, ''));
       const metaText = normalizeKey(rows.__metaText || '');
       const headerSample = rows.slice(0, 6).map(r => normalizeKey(Object.values(r).join(' '))).join(' ');
-      const searchCorpus = `${cleanFile} ${metaText} ${headerSample}`;
 
       const stopWords = new Set([
         'CLINICA', 'HOSPITAL', 'UNIVERSITARIO', 'FUNDACION', 'CENTRO', 'MEDICO',
         'REGIONAL', 'SAN', 'SANTA', 'DE', 'DEL', 'LA', 'EL', 'LOS', 'LAS',
         'SAS', 'IPS', 'ESE', 'CENSO', 'URGENCIAS', 'HOSPITALIZACION', 'COLOMBIA',
-        'SEDE', 'GENERAL', 'ALTA', 'COMPLEJIDAD', 'UNIDAD'
+        'SEDE', 'GENERAL', 'ALTA', 'COMPLEJIDAD', 'UNIDAD', 'MUNICIPAL'
       ]);
 
       let bestClinic = null;
@@ -2153,7 +2211,7 @@
         const normAlias = normalizeKey(clinic.alias || '');
         const normCity = normalizeKey(clinic.city || '').replace(' D.C.', '');
 
-        // 1. Coincidencia por Alias oficial (ej. FOSCAL, HIC, CHICAMOCHA)
+        // 1. Coincidencia por Alias oficial (ej. FOSCAL, HIC, SOMA, IMBANACO, LOS ROSALES, DIME, FARALLONES, CARTAGO, MAR CARIBE)
         if (normAlias && normAlias.length >= 3) {
           if (cleanFile.includes(normAlias)) score += 120;
           else if (metaText.includes(normAlias)) score += 100;
@@ -2211,7 +2269,6 @@
           let targetClinic = matchClinicFromFileAndRows(file.name, extractedRows);
 
           if (!targetClinic) {
-            // Intentar al menos detectar la ciudad en el archivo antes de crear la IPS temporal
             const corpus = normalizeKey(
               file.name.replace(/\.[^/.]+$/, '') + ' ' + (extractedRows.__metaText || '')
             );
@@ -2406,7 +2463,6 @@
               }
             });
 
-            // Adjuntar el texto de encabezado sin romper el resto del código
             allRows.__metaText = metaChunks.join(' ');
             resolve(allRows);
           } catch (error) {
@@ -3205,7 +3261,7 @@
 
         if (imported.length > 0) {
           clinics = imported;
-          localStorage.setItem('censos_clinics_265_v6', JSON.stringify(clinics));
+          localStorage.setItem('censos_clinics_265_v8', JSON.stringify(clinics));
           updateHeaderCounts();
           renderRegionalTabs();
           populateGlobalCityDropdown();
@@ -3223,7 +3279,7 @@
 
     function resetDefaultClinics() {
       clinics = [...DEFAULT_CLINICS];
-      localStorage.setItem('censos_clinics_265_v6', JSON.stringify(clinics));
+      localStorage.setItem('censos_clinics_265_v8', JSON.stringify(clinics));
       updateHeaderCounts();
       renderRegionalTabs();
       populateGlobalCityDropdown();
@@ -3315,7 +3371,7 @@
         return;
       }
       clinics.unshift({ id: 'ips_' + Date.now(), regional, city, name, auditor, auditorCM, auditorEmail: 'auditoria@epssanitas.com', alias: '' });
-      localStorage.setItem('censos_clinics_265_v6', JSON.stringify(clinics));
+      localStorage.setItem('censos_clinics_265_v8', JSON.stringify(clinics));
       updateHeaderCounts();
       renderRegionalTabs();
       populateGlobalCityDropdown();
